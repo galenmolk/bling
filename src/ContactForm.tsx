@@ -33,17 +33,18 @@ export function ContactForm() {
     <form className="form" onSubmit={onSubmit} aria-labelledby="form-title">
       <h2 id="form-title">Send me a scenario</h2>
       {fields.map((f) => (
-        <div className="field" key={f.id}>
+        <div className={`field field-${f.id}`} key={f.id}>
           <label htmlFor={f.id}>{f.label}</label>
           <input id={f.id} name={f.id} type={f.type} autoComplete={f.auto} required={f.required} maxLength={80} />
         </div>
       ))}
       <div className="field">
-        <label htmlFor="scenario">Loan scenario</label>
+        <label htmlFor="scenario">Scenario</label>
         <textarea id="scenario" name="scenario" rows={4} maxLength={800} aria-describedby="form-note" />
       </div>
       <p className="form-note" id="form-note">
-        Please leave out borrower names and personal details.
+        Loan type, FICO, occupancy, income and what’s holding it up. Please leave out borrower names and
+        personal details.
       </p>
       <button className="button" type="submit">Email Rob</button>
       <p className="form-status" role="status">

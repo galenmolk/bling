@@ -29,14 +29,21 @@ export function App() {
         <section className="hero" id="top">
           <div className="wrap hero-in">
             <div>
-              <h1>Rob Anrud, wholesale mortgage account executive</h1>
+              <h1>
+                <span className="h1-name">Rob Anrud<span className="sr">, </span></span>
+                <span className="h1-role">wholesale mortgage account executive</span>
+              </h1>
               <p className="lede">
                 I work with mortgage brokers and loan officers at {employer.name}. I’ve been in mortgages since
                 1986, including 18 years as a loan officer.
               </p>
-              {site.photo && <img src={site.photo} alt="Rob Anrud" width="480" height="600" />}
-              <a className="phone" href={`tel:${phone.tel}`}>{phone.display}</a>
-              <p className="hero-alt"><a href={`mailto:${site.email}`}>{site.email}</a></p>
+              <div className="contact">
+                {site.photo && <img src={site.photo} alt="Rob Anrud" width="480" height="600" />}
+                <div>
+                  <a className="phone" href={`tel:${phone.tel}`}>{phone.display}</a>
+                  <p><a className="link" href={`mailto:${site.email}`}>{site.email}</a></p>
+                </div>
+              </div>
             </div>
             <ContactForm />
           </div>
@@ -46,17 +53,26 @@ export function App() {
           <div>
             <h2>Loan programs</h2>
             <ul className="programs">
-              {site.loanPrograms.map((l) => <li key={l}>{l}</li>)}
+              {site.loanPrograms.map((l) => (
+                <li key={l.name}>
+                  {l.name}
+                  {l.detail && <span>{l.detail}</span>}
+                </li>
+              ))}
             </ul>
           </div>
           <div id="process">
             <h2>Working with {employer.shortName}</h2>
-            <h3>New to {employer.shortName}</h3>
-            <p>To get approved, you need a valid NMLS ID, a current broker license and a company in good standing.</p>
-            <p><a href={employer.approvalUrl}>Apply for broker approval</a></p>
-            <h3>Already approved</h3>
-            <p>Submit loans and check status in the broker portal, or call me.</p>
-            <p><a href={employer.portalUrl}>Sign in to the broker portal</a></p>
+            <div className="step">
+              <h3>New to {employer.shortName}</h3>
+              <p>To get approved, you need a valid NMLS ID, a current broker license and a company in good standing.</p>
+              <p><a className="link" href={employer.approvalUrl}>Become an approved broker</a></p>
+            </div>
+            <div className="step">
+              <h3>Already approved</h3>
+              <p>Submit loans and check status in MGenius, or call me.</p>
+              <p><a className="link" href={employer.portalUrl}>Sign in to MGenius</a></p>
+            </div>
           </div>
         </section>
 
@@ -66,7 +82,7 @@ export function App() {
               <h2>My daily report</h2>
               <p>
                 Every day I go through the rate sheet, highlight it by hand, and email it out with a short note
-                on the market.
+                on the bond market.
               </p>
             </div>
             <ReportSignup />
@@ -81,8 +97,10 @@ export function App() {
               worked with brokers in the Pacific Northwest, the Southeast and around the country.
             </p>
             <p>I live in Athens, Georgia.</p>
-            <p><a href={site.linkedin}>Rob Anrud on LinkedIn</a></p>
-            <p><a href={employer.url}>{employer.name}</a></p>
+          </div>
+          <div className="about-links">
+            <p><a className="link" href={site.linkedin}>Rob Anrud on LinkedIn</a></p>
+            <p><a className="link" href={employer.url}>{employer.name}</a></p>
           </div>
           <ol className="career" aria-label="Career, newest first">
             {site.career.map((c) => (
@@ -90,7 +108,7 @@ export function App() {
                 <span className="career-year">{c.year}</span>
                 <span>
                   <strong>{c.where}</strong>
-                  {c.what}
+                  <span className="career-what">{c.what}</span>
                 </span>
               </li>
             ))}

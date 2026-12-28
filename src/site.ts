@@ -34,13 +34,11 @@ export const site = {
   },
 
   /** No rates, LTVs, FICOs or payments here. Those trigger advertising disclosures and go stale. */
-  loanPrograms: [
-    'Conventional',
-    'FHA, VA and USDA',
-    'Jumbo',
-    'Bank statement, 1099 and P&L',
-    'DSCR',
-    'Asset utilization',
+  loanPrograms: <{ name: string; detail?: string }[]>[
+    { name: 'Conventional' },
+    { name: 'FHA, VA and USDA' },
+    { name: 'Jumbo' },
+    { name: 'Non-QM', detail: 'Bank statement, 1099, P&L, DSCR and asset utilization' },
   ],
 
   /** From Rob's LinkedIn profile, December 2026. Newest first. */
