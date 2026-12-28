@@ -1,6 +1,6 @@
 /**
  * Everything that might change about Rob lives here.
- * If Rob changes companies: edit `employer`, `loanTypes` and `portalSteps`. Nothing else.
+ * If Rob changes companies: edit `employer`, `loanTypes`, `portalSteps` and `career`. Nothing else.
  */
 export const site = {
   /** false = search engines are told to stay out. Flip to true at launch, after Rob and Mega approve. */
@@ -47,6 +47,16 @@ export const site = {
     { name: 'Get your shop approved', text: 'New to Mega? You’ll need a valid NMLS ID, a current broker license and a company in good standing. I’ll walk you through the package.' },
     { name: 'Upload the file', text: 'It goes in through the broker portal. You’ll see your loan, your processor and your disclosures in one place.' },
     { name: 'Track it to clear to close', text: 'Watch the status in the portal, or call me and ask. I’d rather you called.' },
+  ],
+
+  /** From Rob's LinkedIn profile, December 2026. */
+  career: [
+    { year: '1986', where: 'Cascade Savings Bank', what: 'Loan officer' },
+    { year: '1989', where: 'Washington Mutual', what: 'Senior loan officer' },
+    { year: '1999', where: 'Eagle Home Mortgage', what: 'Loan officer and branch manager' },
+    { year: '2004', where: 'Bank of America, then JPMorgan Chase', what: 'Account executive' },
+    { year: '2009', where: 'Wholesale and correspondent lenders', what: 'Oregon and Washington first, then the Southeast' },
+    { year: '2021', where: 'Mega Capital Funding', what: 'Senior account executive' },
   ],
 
   report: [

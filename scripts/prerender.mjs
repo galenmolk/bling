@@ -5,7 +5,7 @@ const { render, site } = await import('../.ssr/entry-server.js')
 const url = site.live ? site.liveUrl : site.previewUrl
 const title = 'Rob Anrud | Wholesale Mortgage Account Executive'
 const description =
-  'Rob Anrud helps mortgage brokers and loan officers get files to clear to close: conventional, FHA, VA, USDA, jumbo and non-QM. Call 503-756-8176.'
+  'Rob Anrud, wholesale account executive in mortgages since 1986. Conventional, FHA, VA, USDA, jumbo and non-QM for brokers. Call 503-756-8176.'
 const image = new URL('og.png', url).href
 
 const person = {
@@ -19,6 +19,8 @@ const person = {
     url,
     email: `mailto:${site.email}`,
     telephone: site.phone.tel,
+    address: { '@type': 'PostalAddress', addressLocality: 'Athens', addressRegion: 'GA', addressCountry: 'US' },
+    alumniOf: { '@type': 'CollegeOrUniversity', name: 'University of Washington' },
     sameAs: [site.linkedin],
     worksFor: { '@type': 'Organization', name: site.employer.legalName, url: site.employer.url },
     knowsAbout: ['Wholesale mortgage lending', 'Non-QM loans', 'DSCR loans', 'Jumbo loans', 'FHA loans', 'VA loans'],

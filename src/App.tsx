@@ -32,7 +32,8 @@ export function App() {
               <h1>Rob Anrud, the account exec who remembers your dog’s birthday.</h1>
               <p className="lede">
                 I work with mortgage brokers and loan officers as a senior account executive
-                at {employer.name}. Bring me a file, and you get a person who knows it by name.
+                at {employer.name}. I’ve been in mortgages since 1986, and I spent 18 of those years as a
+                loan officer.
               </p>
               <a className="phone" href={`tel:${phone.tel}`}>{phone.display}</a>
               <p className="hero-alt">
@@ -109,20 +110,34 @@ export function App() {
           <div className={`wrap about-in${site.photo ? ' has-photo' : ''}`}>
             {site.photo && <img src={site.photo} alt="Rob Anrud" width="480" height="600" loading="lazy" />}
             <div>
-              <h2>I still do this the old way</h2>
+              <h2>I’ve sat in your chair</h2>
               <p>
-                I keep my own list of the people I work with, and I keep it by hand. Names, shops, what they
-                close, what they’re trying to close. When you call, you don’t start over.
+                I was a loan officer for 18 years before I moved to the lender side, so I know what it’s like to
+                have a borrower calling and a file that won’t move.
               </p>
               <p>
-                I also spend time helping loan officers work through live questions, whether or not the loan
-                ends up with me. Good brokers remember who picked up.
+                I still do this the old way. I keep my own list of the people I work with, by hand: names, shops,
+                what they’re trying to close. When you call, you don’t start over.
+              </p>
+              <p>
+                I’m in Athens, Georgia. I work with brokers across the Southeast and around the country.
               </p>
               <p className="about-links">
                 <a href={site.linkedin}>Connect with me on LinkedIn</a>
                 <a href={employer.url}>Visit {employer.name}</a>
               </p>
             </div>
+            <ol className="career" aria-label="Career">
+              {site.career.map((c) => (
+                <li key={c.year}>
+                  <span className="career-year">{c.year}</span>
+                  <span>
+                    <strong>{c.where}</strong>
+                    {c.what}
+                  </span>
+                </li>
+              ))}
+            </ol>
           </div>
         </section>
 
