@@ -1,6 +1,6 @@
 /**
  * Everything that might change about Rob lives here.
- * If Rob changes companies: edit `employer`, `loanTypes`, `portalSteps` and `career`. Nothing else.
+ * If Rob changes companies: edit `employer`, `loanPrograms` and `career`.
  */
 export const site = {
   /** false = search engines are told to stay out. Flip to true at launch, after Rob and Mega approve. */
@@ -24,6 +24,7 @@ export const site = {
   employer: {
     name: 'Mega Capital Funding',
     legalName: 'Mega Capital Funding, Inc.',
+    shortName: 'Mega',
     url: 'https://mcfunding.com/',
     nmls: '303203',
     nmlsUrl: 'https://www.nmlsconsumeraccess.org/',
@@ -33,35 +34,27 @@ export const site = {
   },
 
   /** No rates, LTVs, FICOs or payments here. Those trigger advertising disclosures and go stale. */
-  loanTypes: [
-    { name: 'Conventional', when: 'The everyday file. Fannie and Freddie, purchase or refinance.' },
-    { name: 'FHA, VA and USDA', when: 'Government loans, and the questions that come with them.' },
-    { name: 'Jumbo', when: 'The loan amount outgrew the conforming limit.' },
-    { name: 'Bank statement, 1099 and P&L', when: 'Self-employed borrowers whose tax returns don’t tell the whole story.' },
-    { name: 'DSCR', when: 'Investors qualifying on the property’s rent instead of their own income.' },
-    { name: 'Asset utilization', when: 'Plenty in the bank, not much on a pay stub.' },
+  loanPrograms: [
+    'Conventional',
+    'FHA, VA and USDA',
+    'Jumbo',
+    'Bank statement, 1099 and P&L',
+    'DSCR',
+    'Asset utilization',
   ],
 
-  portalSteps: [
-    { name: 'Call me with the scenario', text: 'Tell me about the borrower, the property and the part that worries you. No need to have it all figured out.' },
-    { name: 'Get your shop approved', text: 'New to Mega? You’ll need a valid NMLS ID, a current broker license and a company in good standing. I’ll walk you through the package.' },
-    { name: 'Upload the file', text: 'It goes in through the broker portal. You’ll see your loan, your processor and your disclosures in one place.' },
-    { name: 'Track it to clear to close', text: 'Watch the status in the portal, or call me and ask. I’d rather you called.' },
-  ],
-
-  /** From Rob's LinkedIn profile, December 2026. */
+  /** From Rob's LinkedIn profile, December 2026. Newest first. */
   career: [
-    { year: '1986', where: 'Cascade Savings Bank', what: 'Loan officer' },
-    { year: '1989', where: 'Washington Mutual', what: 'Senior loan officer' },
-    { year: '1999', where: 'Eagle Home Mortgage', what: 'Loan officer and branch manager' },
-    { year: '2004', where: 'Bank of America, then JPMorgan Chase', what: 'Account executive' },
-    { year: '2009', where: 'Wholesale and correspondent lenders', what: 'Oregon and Washington first, then the Southeast' },
     { year: '2021', where: 'Mega Capital Funding', what: 'Senior account executive' },
-  ],
-
-  report: [
-    { name: 'The headline', text: 'What matters today, in a sentence or two.' },
-    { name: 'The bond market', text: 'Which way it’s moving, and where the 10-year is.' },
-    { name: 'The rate sheet, marked up', text: 'I read it every morning and highlight the pricing worth your time.', marked: true },
+    {
+      year: '2009',
+      where: 'Account executive for wholesale and correspondent lenders',
+      what: 'PRMG, Freedom Mortgage, Florida Capital Bank, HomeBridge, First Guaranty, New Penn Financial, Orion Lending, One American Mortgage',
+    },
+    { year: '2005', where: 'JPMorgan Chase', what: 'Account executive' },
+    { year: '2004', where: 'Bank of America', what: 'Account executive' },
+    { year: '1999', where: 'Eagle Home Mortgage', what: 'Loan officer and branch manager' },
+    { year: '1989', where: 'Washington Mutual', what: 'Senior loan officer' },
+    { year: '1986', where: 'Cascade Savings Bank', what: 'Loan officer' },
   ],
 }

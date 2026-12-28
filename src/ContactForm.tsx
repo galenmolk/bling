@@ -6,10 +6,9 @@ const fields = [
   { id: 'name', label: 'Name', auto: 'name', type: 'text', required: true },
   { id: 'company', label: 'Company', auto: 'organization', type: 'text', required: false },
   { id: 'phone', label: 'Phone', auto: 'tel', type: 'tel', required: false },
-  { id: 'dog', label: 'Dog’s name', auto: 'off', type: 'text', required: false },
 ] as const
 
-export function ContactCard() {
+export function ContactForm() {
   const [opened, setOpened] = useState('')
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -19,12 +18,11 @@ export function ContactCard() {
     const lines = [
       `Hi Rob,`,
       '',
-      get('scenario') || 'I’d like to talk about working together.',
+      get('scenario') || 'Please give me a call.',
       '',
       get('name'),
       get('company'),
       get('phone'),
-      get('dog') && `Dog: ${get('dog')}`,
     ].filter((l, i) => i < 4 || l)
     const href = mailto(`${get('name')}${get('company') ? `, ${get('company')}` : ''}`, lines.join('\n'))
     setOpened(href)
@@ -32,23 +30,23 @@ export function ContactCard() {
   }
 
   return (
-    <form className="card" id="card" onSubmit={onSubmit} aria-labelledby="card-title">
-      <h2 id="card-title">Start your card</h2>
+    <form className="form" onSubmit={onSubmit} aria-labelledby="form-title">
+      <h2 id="form-title">Send me a scenario</h2>
       {fields.map((f) => (
-        <div className="card-row" key={f.id}>
+        <div className="field" key={f.id}>
           <label htmlFor={f.id}>{f.label}</label>
           <input id={f.id} name={f.id} type={f.type} autoComplete={f.auto} required={f.required} maxLength={80} />
         </div>
       ))}
-      <div className="card-row card-row-tall">
-        <label htmlFor="scenario">What are you working on?</label>
-        <textarea id="scenario" name="scenario" rows={2} maxLength={800} aria-describedby="card-note" />
+      <div className="field">
+        <label htmlFor="scenario">Loan scenario</label>
+        <textarea id="scenario" name="scenario" rows={4} maxLength={800} aria-describedby="form-note" />
       </div>
-      <p className="card-note" id="card-note">
+      <p className="form-note" id="form-note">
         Please leave out borrower names and personal details.
       </p>
-      <button className="button" type="submit">Email this to Rob</button>
-      <p className="card-status" role="status">
+      <button className="button" type="submit">Email Rob</button>
+      <p className="form-status" role="status">
         {opened && (
           <>
             Your email app should be open with this filled in. If it isn’t, <a href={opened}>try again</a> or

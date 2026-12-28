@@ -8,7 +8,7 @@ export function ReportSignup() {
         className="button"
         href={mailto('Add me to the daily report', 'Hi Rob,\n\nPlease add me to your daily report.\n\nName:\nCompany:\n')}
       >
-        Email Rob to join the list
+        Get the daily report
       </a>
     )
   }
