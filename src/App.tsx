@@ -103,6 +103,7 @@ export function App() {
               <li>A valid NMLS ID</li>
               <li>A current broker license</li>
               <li>A company in good standing</li>
+              <li>A desire to have fun and grow your business</li>
             </ul>
             <ExternalLink className="button" href={employer.approvalUrl}>Become an approved broker</ExternalLink>
             <p className="approved">
