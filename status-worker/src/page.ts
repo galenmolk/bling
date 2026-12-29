@@ -4,6 +4,7 @@ import type { Status } from './index'
 type View =
   | { view: 'setup' }
   | { view: 'login'; error?: string }
+  | { view: 'numbers'; table: string }
   | { view: 'controls'; status: Status; /** When the status stops being true by itself. 0 = it doesn't. */ end: number; room?: string }
 
 const button = (to: string, label: string, kind = '') =>
@@ -22,6 +23,12 @@ ${v.error ? '' : '<p>You’re signed out on this device. Sign in to see and chan
   ${v.error ? `<p role="alert" class="error">${v.error}</p>` : ''}
   <button class="live">Sign in</button>
 </form>`
+
+  if (v.view === 'numbers')
+    return `<p class="room"><a href="/">Back to your status</a></p>
+<h1>Your website’s numbers</h1>
+${v.table}
+<p class="small">Counts clicks, not people: one person visiting twice is two visits, and a tap on your number doesn’t prove they called. No names or personal details are kept.</p>`
 
   const { state, until } = v.status
   const time = until ? `<time data-t="${until}"></time>` : ''
@@ -49,6 +56,7 @@ ${v.room?.startsWith('https://') ? `<p class="room"><a href="${v.room.replace(/[
   <div class="row"><input id="t" type="time" required><input type="hidden" name="at">${button('at', 'Set')}</div>
 </form>
 <form method="post" action="/set">${button('off', 'Not in')}</form>
+<p class="room"><a href="/numbers">See your website’s numbers</a></p>
 <div id="install" hidden>
   <p>Open this page from its own icon on this phone or computer.</p>
   <button type="button">Install as an app</button>
@@ -96,6 +104,12 @@ fieldset button{font-size:1.0625rem}
 #install button{min-height:3rem;font-size:1rem;border-width:1px}
 .room{margin:.5rem 0 0}
 .room a{display:inline-block;padding:.6rem 0;font-weight:600;color:#14503c}
+table{width:100%;margin:1.5rem 0 0;border-collapse:collapse;font-size:1rem}
+th,td{padding:.6rem 0 .6rem .5rem;border-top:1px solid #c5cfc8;text-align:right;vertical-align:top;font-variant-numeric:tabular-nums}
+th:first-child{padding-left:0;text-align:left;font-weight:400}
+thead th{border-top:0;font-size:.875rem;line-height:1.3;font-weight:600!important;vertical-align:bottom}
+tbody tr:first-child td,tbody tr:first-child th{border-top:2px solid #14503c}
+.small{margin-top:1.5rem;font-size:1rem;color:#4a5a52}
 .error{margin:0;font-weight:600;color:#a11}
 /* Installing can move this very page into the app's window, so this can't be checked once on load. */
 @media not (display-mode:browser){#install{display:none}}

@@ -16,6 +16,15 @@ Rob installs the page from Chrome or Edge as "Live Status", on his phone and lap
 - There's no service worker on purpose. Browsers don't need one to install the app, and a cached status could be wrong.
 - Don't change `id` in the manifest. An installed app is tied to this Worker's address: if that changes, Rob has to install it again.
 
+## The numbers
+
+The site reports visits and a few clicks to `/count`, and `/numbers` shows Rob the totals. Only totals per day are stored: no cookies, addresses or names.
+
+- To count something new, add it to `src/numbers.ts` here and to `src/count.ts` in the site.
+- `SITE_ORIGINS` in `wrangler.jsonc` lists the only sites that may report.
+- Links tagged `?from=daily`, `?from=signature` or `?from=linkedin` show up under their own name.
+- Opening the site once with `?count=off` leaves that browser out.
+
 ## Set up in a Cloudflare account
 
 1. Workers & Pages > Create application > GitHub, and pick this repo.

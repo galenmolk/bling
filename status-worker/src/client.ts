@@ -132,6 +132,6 @@ document.addEventListener('click',function(e){
 });
 
 // A wrong passcode answers at /login, which can't be reopened. Keep the address on the real page.
-if(location.pathname!=='/')history.replaceState(null,'','/');
+if(location.pathname==='/login')history.replaceState(null,'','/');
 start();
 `

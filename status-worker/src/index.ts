@@ -1,17 +1,22 @@
 import { DurableObject } from 'cloudflare:workers'
+import { dayKey, isKnown, lastDays, table, type Day } from './numbers'
 import { page } from './page'
 
 /**
  * Rob's live status.
  *   GET  /status  public: { state: 'live' | 'back' | 'off', until?: ms }
  *   GET  /        Rob's private page (passcode, then a cookie)
+ *   GET  /numbers  how the site is doing (same sign-in)
  *   POST /login, /set, /logout
+ *   POST /count   public: the site reports a visit or a click. Totals per day only, nothing about who.
  * Files in public/ (app manifest and icons) are served by Cloudflare before this code runs.
  */
 interface Env {
   STORE: DurableObjectNamespace<StatusStore>
   STATUS_PASSCODE?: string
   ROOM_URL?: string
+  /** Sites allowed to report visits and clicks, separated by spaces. */
+  SITE_ORIGINS: string
 }
 
 export type Status = { state: 'live' | 'back' | 'off'; until?: number }
@@ -26,6 +31,8 @@ const DAY = 24 * 60 * MINUTE
 const BACK_GRACE = 10 * MINUTE
 const COOKIE_DAYS = 180
 const MAX_TRIES = 10
+/** Far above real traffic. Keeps someone hammering /count from making the numbers absurd. */
+const MAX_PER_DAY = 2000
 const TRY_WINDOW = 15 * MINUTE
 
 /** When a status stops being true by itself. */
@@ -47,6 +54,17 @@ export class StatusStore extends DurableObject<Env> {
     if (t.n >= MAX_TRIES) return false
     await this.ctx.storage.put('tries', { ...t, n: t.n + 1 })
     return true
+  }
+  async count(what: string[]) {
+    const key = `day:${dayKey(Date.now())}`
+    const day = (await this.ctx.storage.get<Day>(key)) ?? {}
+    for (const w of what) if ((day[w] ?? 0) < MAX_PER_DAY) day[w] = (day[w] ?? 0) + 1
+    await this.ctx.storage.put(key, day)
+  }
+  async days(n: number): Promise<Day[]> {
+    const keys = lastDays(n).map((d) => `day:${d}`)
+    const found = await this.ctx.storage.get<Day>(keys)
+    return keys.map((k) => found.get(k) ?? {})
   }
   async clearTries() {
     await this.ctx.storage.delete('tries')
@@ -104,6 +122,13 @@ export default {
       })
     }
 
+    if (url.pathname === '/count' && req.method === 'POST') {
+      if (!env.SITE_ORIGINS.split(' ').includes(req.headers.get('Origin') ?? '')) return new Response(null, { status: 403 })
+      const what = (await req.text()).slice(0, 100).split(' ').slice(0, 2).filter(isKnown)
+      if (what.length) await store.count(what)
+      return new Response(null, { status: 204 })
+    }
+
     const key = env.STATUS_PASSCODE ?? ''
     if (key.length < 12) return html(page({ view: 'setup' }), 503)
 
@@ -112,6 +137,9 @@ export default {
       const status = await store.read()
       return html(page({ view: 'controls', status, end: ends(status), room: env.ROOM_URL }))
     }
+
+    if (url.pathname === '/numbers' && req.method === 'GET')
+      return (await signedIn(req, key)) ? html(page({ view: 'numbers', table: table(await store.days(30)) })) : home()
 
     // Reopening the address a form posted to: back to the page. The installed app has no address bar to fix it with.
     if (req.method === 'GET' && ['/login', '/set', '/logout'].includes(url.pathname)) return home()
