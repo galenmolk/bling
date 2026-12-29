@@ -50,7 +50,7 @@ export const site = {
     { name: 'Conventional' },
     { name: 'FHA, VA and USDA' },
     { name: 'Jumbo' },
-    { name: 'Non-QM', detail: 'Bank statement, 1099, P&L, DSCR and asset utilization' },
+    { name: 'Non-QM', detail: 'Bank statement, 1099, P&L, DSCR, asset utilization and 1-year full doc' },
   ],
 
   /** From Rob's LinkedIn profile, December 2026. Newest first. */
