@@ -1,7 +1,7 @@
 import type { Status } from './useStatus'
 
 /**
- * Rob's camera: lit when he's in the room, crossed out when he isn't, and a clock set to the time he'll be back.
+ * Rob's camera: lit when he's available, crossed out when he isn't, and a clock set to the time he'll be back.
  * A plain camera means we don't know. The words always sit beside it, so screen readers skip it.
  */
 export function StatusSymbol({ status }: { status: Status | null }) {

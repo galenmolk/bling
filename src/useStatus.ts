@@ -74,7 +74,7 @@ const clock = (t: number) => {
 /** Where Rob is, in his words. Used in the hero and the video section so the two never disagree. */
 export function statusText(status: Status | null | undefined) {
   if (!status) return ''
-  if (status.state === 'live') return 'I’m in the room now.'
+  if (status.state === 'live') return 'I’m available now.'
   if (status.state === 'back' && status.until) return `I’ll be back around ${clock(status.until)}.`
-  return 'I’m not in the room right now.'
+  return 'I’m not on video right now.'
 }

@@ -27,7 +27,7 @@ function body(v: View) {
   const now = {
     live: `You’re live until ${time}.`,
     back: `Your site says you’ll be back around ${time}.`,
-    off: 'Your site says you’re not in right now.',
+    off: 'Your site says you’re not on video right now.',
   }[state]
   return `<h1>Rob’s live status</h1>
 <p class="now ${state}" role="status">${now}</p>

@@ -20,11 +20,11 @@ export function LiveCall({ status }: { status: Status | null | undefined }) {
       <div className="wrap live-in">
         <div>
           <h2>See me face to face, no account needed</h2>
-          <p>Got a question? When I’m in my video room, just click and I’ll let you in. No login or download.</p>
-          {hours && <p>I’m usually in the room {hours}.</p>}
+          <p>Got a question? When I’m available, just click and I’ll let you in. No login or download.</p>
+          {hours && <p>I’m usually available {hours}.</p>}
           <div className={`live-status${checking}`}>
             <StatusSymbol status={status ?? null} />
-            <p role="status">{checking ? '' : statusText(status) || 'Click to see if I’m in.'}</p>
+            <p role="status">{checking ? '' : statusText(status) || 'Click to see if I’m available.'}</p>
           </div>
           {/* Both sets are always laid out and one is hidden, so nothing moves when the status arrives. */}
           <div className={`live-actions${checking}`}>
