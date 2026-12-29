@@ -97,17 +97,17 @@ export const site = {
 
   /** From Rob's LinkedIn profile, December 2026. Newest first. */
   career: [
-    { year: '2021', where: 'Mega Capital Funding', what: 'Senior account executive' },
+    { year: '2021', where: 'Mega Capital Funding', what: 'Senior Account Executive' },
     {
       year: '2009',
-      where: 'Account executive for wholesale and correspondent lenders',
+      where: 'Account Executive for wholesale and correspondent lenders',
       what: 'PRMG, Freedom Mortgage, Florida Capital Bank, HomeBridge, First Guaranty, New Penn Financial, Orion Lending, One American Mortgage',
     },
-    { year: '2005', where: 'JPMorgan Chase', what: 'Account executive' },
-    { year: '2004', where: 'Bank of America', what: 'Account executive' },
-    { year: '1999', where: 'Eagle Home Mortgage', what: 'Loan officer and branch manager' },
-    { year: '1989', where: 'Washington Mutual', what: 'Senior loan officer' },
-    { year: '1986', where: 'Cascade Savings Bank', what: 'Loan officer' },
+    { year: '2005', where: 'JPMorgan Chase', what: 'Account Executive' },
+    { year: '2004', where: 'Bank of America', what: 'Account Executive' },
+    { year: '1999', where: 'Eagle Home Mortgage', what: 'Loan Officer and Branch Manager' },
+    { year: '1989', where: 'Washington Mutual', what: 'Senior Loan Officer' },
+    { year: '1986', where: 'Cascade Savings Bank', what: 'Loan Officer' },
   ],
 }
 
