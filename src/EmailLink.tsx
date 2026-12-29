@@ -2,8 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { copy } from './mail'
 import { site } from './site'
 
-/** How long to wait for an email app or tab to take over before deciding that nothing opened. */
-const OPEN_WAIT = 800
+/**
+ * How long to wait for email to take over before deciding that nothing opened. Short on a computer, where a click
+ * with no reaction feels broken. Longer on phones, which nearly always have an email app but take a moment to switch.
+ */
+const openWait = () => (matchMedia('(pointer: coarse)').matches ? 800 : 200)
 const NOTE_FOR = 3000
 
 /**
@@ -29,7 +32,7 @@ export function EmailLink({ className = '' }: { className?: string }) {
       if (left || !(await copy(site.email))) return
       setCopied(true)
       timer = setTimeout(() => setCopied(false), NOTE_FOR)
-    }, OPEN_WAIT)
+    }, openWait())
     const cleanUp = () => {
       window.removeEventListener('blur', onLeave)
       document.removeEventListener('visibilitychange', onLeave)
