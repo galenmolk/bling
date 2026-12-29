@@ -82,21 +82,9 @@ export const site = {
     },
     {
       quote:
-        'After trying 4 lenders, Rob rescued this file in record time, conditional approval on a Sunday night.',
+        'Rob is the GOAT! After trying 4 lenders, Rob rescued this file in record time, conditional approval on a Sunday night. Never have I ever seen this before. The entire team is on lock! Thank you Rob, looking forward to sending you a lot more deals, preferably easier ones lol.',
       name: 'Thiago',
       from: 'Tampa, FL',
-    },
-    {
-      quote:
-        'Rob is truly one of the best AEs and partners an LO could ask for. Rob and his team are very communicative, attentive, and proactive to ensure things are not overlooked. He’s experienced and easy to get a hold of. Always a pleasure to work with.',
-      name: 'Anh',
-      from: 'San Antonio, TX',
-    },
-    {
-      quote:
-        'He helped me through the entire process. There were, of course, hiccups along the way, yet Rob was patient with me and coordinated with his team to get the loan approved and CTC.',
-      name: 'Jimmy',
-      from: 'Atlanta, GA',
     },
     {
       quote:
@@ -106,9 +94,21 @@ export const site = {
     },
     {
       quote:
-        'We did hit a few snags doing this loan because it was complex but all parties communicated and Rob really pushed and had my back in clearing conditions. This is definitely a file I believe other lenders would not have been able to close but Rob did!',
-      name: 'Conrad',
-      from: 'Long Beach, CA',
+        'He helped me through the entire process. There were, of course, hiccups along the way, yet Rob was patient with me and coordinated with his team to get the loan approved and CTC.',
+      name: 'Jimmy',
+      from: 'Atlanta, GA',
+    },
+    {
+      quote:
+        'Rob is truly one of the best AEs and partners an LO could ask for. Rob and his team are very communicative, attentive, and proactive to ensure things are not overlooked. He’s experienced and easy to get a hold of. Always a pleasure to work with.',
+      name: 'Anh',
+      from: 'San Antonio, TX',
+    },
+    {
+      quote:
+        'If there is a real, honest reason that we should not be a decline, Rob is very quick to step in and help.',
+      name: 'Duane',
+      from: 'Glen Allen, VA',
     },
     {
       quote:
@@ -118,9 +118,9 @@ export const site = {
     },
     {
       quote:
-        'If there is a real, honest reason that we should not be a decline, Rob is very quick to step in and help.',
-      name: 'Duane',
-      from: 'Glen Allen, VA',
+        'We did hit a few snags doing this loan because it was complex but all parties communicated and Rob really pushed and had my back in clearing conditions. This is definitely a file I believe other lenders would not have been able to close but Rob did!',
+      name: 'Conrad',
+      from: 'Long Beach, CA',
     },
     {
       quote:
