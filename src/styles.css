@@ -83,7 +83,6 @@ a:hover { text-decoration-thickness: 3px; }
 .portrait { width: 100%; height: auto; aspect-ratio: 6 / 5; object-fit: cover; object-position: 50% 3%; border-radius: 4px; }
 .hero-photo { position: relative; }
 .hero-photo img { display: block; }
-/* Preview only: marks the photo itself as a stand-in */
 
 .hero-body { display: grid; justify-items: start; }
 .hero-body .phone { margin-top: clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem); }
