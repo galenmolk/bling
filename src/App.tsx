@@ -67,7 +67,6 @@ export function App() {
               </div>
               <div className="hero-links">
                 <a className="link" href={`mailto:${site.email}`}>{site.email}</a>
-                <ExternalLink className="link" href={site.linkedin}><LinkedInIcon />LinkedIn</ExternalLink>
                 <ExternalLink className="link" href={employer.url}>
                   {employer.logo ? <img src={employer.logo} alt={employer.name} height="28" /> : employer.name}
                 </ExternalLink>
@@ -161,7 +160,7 @@ export function App() {
             <ul>
               <li><a href={`tel:${phone.tel}`}>{phone.display}</a></li>
               <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
-              <li><ExternalLink href={site.linkedin}><LinkedInIcon />LinkedIn</ExternalLink></li>
+              <li><ExternalLink href={site.linkedin}><LinkedInIcon />Connect with me on LinkedIn</ExternalLink></li>
             </ul>
           </div>
           <div>
