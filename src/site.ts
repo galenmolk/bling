@@ -81,7 +81,7 @@ export const site = {
     },
     {
       quote:
-        'Rob is the GOAT! After trying 4 lenders, Rob rescued this file in record time, conditional approval on a Sunday night. Never have I ever seen this before. The entire team is on lock! Thank you Rob, looking forward to sending you a lot more deals, preferably easier ones lol.',
+        'After trying 4 lenders, Rob rescued this file in record time, conditional approval on a Sunday night. Never have I ever seen this before. The entire team is on lock! Thank you Rob, looking forward to sending you a lot more deals, preferably easier ones lol.',
       name: 'Thiago',
       from: 'Tampa, FL',
     },
