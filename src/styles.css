@@ -82,7 +82,10 @@ a:hover { text-decoration-thickness: 3px; }
 .h1-role::first-letter { text-transform: uppercase; }
 .lede { max-width: 34em; }
 .portrait { width: 100%; height: auto; aspect-ratio: 6 / 5; object-fit: cover; object-position: 50% 3%; border-radius: 4px; }
-.hero-photo p { margin-top: 0.5rem; font-size: 1rem; color: var(--ink-2); }
+.hero-photo { position: relative; }
+.hero-photo img { display: block; }
+/* Preview only: marks the photo itself as a stand-in */
+.hero-photo p { position: absolute; bottom: 0.75rem; left: 0.75rem; padding: 0.3rem 0.7rem; border: 1px dashed var(--ink); background: #fff; font-size: 1rem; font-weight: 600; line-height: 1.4; }
 
 .hero-body { display: grid; justify-items: start; }
 .hero-body .phone { margin-top: clamp(1.5rem, 1.1rem + 1.4vw, 2.25rem); }

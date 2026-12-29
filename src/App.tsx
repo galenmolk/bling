@@ -48,7 +48,7 @@ export function App() {
                 ) : (
                   <div className="portrait placeholder">Photo of Rob</div>
                 )}
-                {site.photo && site.photoIsPlaceholder && !site.live && <p>Placeholder</p>}
+                {site.photo && site.photoIsPlaceholder && !site.live && <p>Placeholder photo</p>}
               </div>
             )}
             <div className="hero-body">
