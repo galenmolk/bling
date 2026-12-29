@@ -8,9 +8,11 @@ import { statusText, type Status } from './useStatus'
  * attached to it reads as a caption. Until `liveCall.url` is set, the preview shows this section with a placeholder
  * picture and an inactive button, and the launched site leaves it out completely.
  */
-export function LiveCall({ status }: { status: Status | null }) {
+export function LiveCall({ status }: { status: Status | null | undefined }) {
   const { url, hours, pictures } = site.liveCall
   if (!url && site.live) return null
+  // Until the first answer arrives, leave the space empty: better a blank moment than the wrong status.
+  const checking = status === undefined ? ' checking' : ''
   const away = status?.state === 'back' || status?.state === 'off'
 
   return (
@@ -20,13 +22,13 @@ export function LiveCall({ status }: { status: Status | null }) {
           <h2>See me face to face, no account needed</h2>
           <p>Got a question? When I’m in my video room, just click and we’re talking. No login or download.</p>
           {hours && <p>I’m usually in the room {hours}.</p>}
-          <div className="live-status">
-            <StatusSymbol status={status} />
-            <p role="status">{statusText(status) || 'Click to see if I’m in.'}</p>
+          <div className={`live-status${checking}`}>
+            <StatusSymbol status={status ?? null} />
+            <p role="status">{checking ? '' : statusText(status) || 'Click to see if I’m in.'}</p>
           </div>
           {/* Both sets are always laid out and one is hidden, so nothing moves when the status arrives. */}
-          <div className="live-actions">
-            <div className="actions" hidden={away}>
+          <div className={`live-actions${checking}`}>
+            <div className="actions" hidden={away || !!checking}>
               {url ? (
                 <ExternalLink className="button" href={url}>Join the video call</ExternalLink>
               ) : (

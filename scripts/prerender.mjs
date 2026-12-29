@@ -40,6 +40,11 @@ const head = [
   '<meta property="og:image:width" content="1200" />',
   '<meta property="og:image:height" content="630" />',
   '<meta name="twitter:card" content="summary_large_image" />',
+  // Ask for Rob's status right away instead of waiting for the app to load. useStatus() picks up the answer.
+  site.liveCall.statusUrl &&
+    `<script>window.firstStatus=fetch(${JSON.stringify(site.liveCall.statusUrl)},{cache:'no-store'});window.firstStatus.catch(function(){})</script>`,
+  // Without JavaScript there is no status to wait for.
+  '<noscript><style>.live-actions.checking>.actions:first-child{visibility:visible}</style></noscript>',
   `<script type="application/ld+json">${JSON.stringify(person).replace(/</g, '\\u003c')}</script>`,
 ].filter(Boolean).join('\n    ')
 

@@ -60,7 +60,11 @@ export function App() {
               <div className="actions">
                 {showLive && (
                   <a className="button" href="#live">
-                    {status?.state === 'live' ? 'Join me on video now' : 'Talk to me on video'}
+                    {/* Both labels are always laid out, so the button never changes size. */}
+                    <span className="swap">
+                      <span hidden={status?.state === 'live'}>Talk to me on video</span>
+                      <span hidden={status?.state !== 'live'}>Join me on video now</span>
+                    </span>
                   </a>
                 )}
                 <a className="button" href="#send">Send me a scenario</a>

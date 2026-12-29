@@ -5,9 +5,19 @@ export type Status = { state: 'live' | 'back' | 'off'; until?: number }
 
 const states = ['live', 'back', 'off']
 
-/** Rob's live status, or null when it isn't connected or can't be reached. */
-export function useStatus(): Status | null {
-  const [status, setStatus] = useState<Status | null>(null)
+/** Stop waiting for the first answer after this, and show the "don't know" version. */
+const GIVE_UP = 3000
+
+declare global {
+  interface Window {
+    /** First status request, started by a script in the page head so the answer is in sooner. See prerender.mjs. */
+    firstStatus?: Promise<Response>
+  }
+}
+
+/** Rob's live status. undefined = still checking. null = not connected, or can't be reached. */
+export function useStatus(): Status | null | undefined {
+  const [status, setStatus] = useState<Status | null | undefined>(undefined)
 
   useEffect(() => {
     // Preview only: add ?status=live, back or off to see each state.
@@ -16,24 +26,37 @@ export function useStatus(): Status | null {
       setStatus({ state: demo as Status['state'], until: Date.now() + 30 * 60_000 })
       return
     }
-    if (!site.liveCall.statusUrl) return
+    if (!site.liveCall.statusUrl) {
+      setStatus(null)
+      return
+    }
 
     let stopped = false
+    let misses = 0
     const check = async () => {
       if (document.hidden) return
       try {
-        const res = await fetch(site.liveCall.statusUrl, { cache: 'no-store', signal: AbortSignal.timeout(8000) })
+        const first = window.firstStatus
+        window.firstStatus = undefined
+        const res = await (first ??
+          fetch(site.liveCall.statusUrl, { cache: 'no-store', signal: AbortSignal.timeout(8000) }))
         const next = await res.json()
-        if (!stopped) setStatus(res.ok && states.includes(next?.state) ? next : null)
+        if (!res.ok || !states.includes(next?.state)) throw new Error('Bad status')
+        misses = 0
+        if (!stopped) setStatus(next)
       } catch {
-        if (!stopped) setStatus(null)
+        // One missed check keeps the last answer. Two in a row, or none yet, means we don't know.
+        misses += 1
+        if (!stopped) setStatus((last) => (last && misses < 2 ? last : null))
       }
     }
     check()
+    const giveUp = setTimeout(() => setStatus((s) => (s === undefined ? null : s)), GIVE_UP)
     const timer = setInterval(check, 60_000)
     document.addEventListener('visibilitychange', check)
     return () => {
       stopped = true
+      clearTimeout(giveUp)
       clearInterval(timer)
       document.removeEventListener('visibilitychange', check)
     }
@@ -49,7 +72,7 @@ const clock = (t: number) => {
 }
 
 /** Where Rob is, in his words. Used in the hero and the video section so the two never disagree. */
-export function statusText(status: Status | null) {
+export function statusText(status: Status | null | undefined) {
   if (!status) return ''
   if (status.state === 'live') return 'I’m in the room now.'
   if (status.state === 'back' && status.until) return `I’ll be back around ${clock(status.until)}.`
