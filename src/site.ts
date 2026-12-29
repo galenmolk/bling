@@ -16,8 +16,6 @@ export const site = {
 
   /** Square photo of Rob in /public, at least 1200 x 1200, e.g. 'rob.jpg'. Empty = placeholder in preview only. */
   photo: './rob.jpg',
-  /** true while we use his LinkedIn photo. Adds a note under it in preview; set to false with the real photo. */
-  photoIsPlaceholder: true,
   /** Rob's daily email. */
   report: {
     name: 'Rob’s Daily Rate & Product Update',
