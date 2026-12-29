@@ -27,11 +27,6 @@ export const site = {
       u: '8a3a204d29df3973841641da1',
       id: 'f89fb590ed',
     },
-    /**
-     * Picture of a past issue, e.g. './report.jpg' in /public. Hide rates and pricing before publishing it.
-     * Empty = placeholder in preview, no picture once the site is live.
-     */
-    picture: '',
   },
 
   /** Rob's video room. */

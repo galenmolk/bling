@@ -120,13 +120,8 @@ export function App() {
                 Every day I go through the rate sheet, highlight it by hand, and email it out with a short note
                 on the bond market.
               </p>
-              <ReportSignup />
             </div>
-            {site.report.picture ? (
-              <img src={site.report.picture} alt="A past issue of the daily update" width="800" height="600" loading="lazy" />
-            ) : (
-              !site.live && <div className="placeholder">Picture of a past daily update</div>
-            )}
+            <ReportSignup />
           </div>
         </section>
 

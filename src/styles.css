@@ -207,10 +207,6 @@ a:hover { text-decoration-thickness: 3px; }
 .report-in { gap: 1.75rem var(--gutter); align-items: center; }
 .report h2 + p { margin-top: 0.9rem; }
 .signup p { margin-top: 0.6rem; font-size: 1rem; }
-.report .button { margin-top: 1.5rem; }
-.report .signup { margin-top: 1.5rem; }
-.report .signup .button { margin-top: 0; }
-.report-in > img, .report-in > .placeholder { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-radius: 4px; }
 .signup-row { display: flex; flex-wrap: wrap; gap: 0.75rem; }
 .signup input { flex: 1 1 14rem; width: auto; }
 
