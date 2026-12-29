@@ -5,6 +5,7 @@
   --rule: #b9c9be;
   --marker: #ffe94a;    /* highlighter */
   --marker-deep: #ffdc2e;
+  --lit: #7be495;       /* Rob is in the room, and nothing else */
   --ink: #17231e;
   --ink-2: #46564e;
   --paper: #ffffff;
@@ -130,19 +131,34 @@ a:hover { text-decoration-thickness: 3px; }
 
 /* Live video */
 .live { background: var(--pale); padding-block: var(--gap); }
-.live-in { display: grid; gap: 1.75rem var(--gutter); align-items: center; }
-.live p { margin-top: 0.9rem; }
+.live-in { display: grid; gap: 2.5rem var(--gutter); align-items: center; }
+.live h2 { font-size: clamp(1.875rem, 1.4rem + 1.9vw, 2.75rem); }
+.live h2 ~ p { margin-top: 0.9rem; }
+.live-status { display: flex; align-items: center; gap: 1rem; min-height: 4.125rem; margin-top: 1.5rem; } /* room for two lines */
+.live-status p { font: 650 min(6.2vw, clamp(1.375rem, 1.25rem + 0.4vw, 1.625rem)) / 1.25 var(--display); letter-spacing: -0.01em; text-wrap: balance; }
+.live-actions { display: grid; margin-top: 1.25rem; }
+.live-actions > .actions { grid-area: 1 / 1; align-content: start; align-items: center; gap: 0.75rem 1.5rem; margin: 0; }
+.live-actions > [hidden] { visibility: hidden; }
+.live-actions p { flex: 1 1 100%; font-size: 1rem; line-height: 1.45; }
+.button:disabled { cursor: not-allowed; }
+.button:disabled:hover { background: var(--lamp); }
+.button-call { background: var(--marker); color: var(--ink); }
+.button-call:hover { background: var(--marker-deep); }
 .live-pictures { display: flex; gap: 0.5rem; }
 .live-pictures > * { flex: 1 1 0; min-width: 0; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 4px; }
 .live-pictures > * + *, .live-pictures > :has(+ *) { aspect-ratio: 4 / 5; }
 .placeholder { display: grid; place-items: center; padding: 1rem; text-align: center; background: #d2e0d4; border: 1px dashed var(--ink-2); }
-.live-status p { font-weight: 650; }
-.live-status .on { display: table; padding: 0.15em 0.5em; margin-left: -0.5em; background: var(--marker); }
-.live-join { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin-top: 1.5rem; }
-.live-join strong { font-weight: 650; }
-.live-join .button:disabled { cursor: not-allowed; }
-.live-join .button:disabled:hover { background: var(--lamp); }
-.live .live-note { font-size: 1rem; line-height: 1.45; }
+
+/* Rob's status as a picture: camera lit, camera crossed out, or a clock. Sits on white, pale or green. */
+.symbol {
+  --disc: #fff; --line: var(--lamp);
+  flex: none; width: 4rem; height: 4rem; fill: none; stroke: var(--line); stroke-width: 3; stroke-linecap: round;
+}
+.symbol-disc { fill: var(--disc); }
+.symbol-camera { fill: var(--line); stroke: none; }
+.symbol-gap { stroke: var(--disc); stroke-width: 8; }
+.symbol-off .symbol-disc, .symbol-unknown .symbol-disc { stroke: none; }
+.symbol-live { --disc: var(--lit); }
 
 /* Programs and process */
 .work { padding-block: var(--gap); }
@@ -225,6 +241,8 @@ a:hover { text-decoration-thickness: 3px; }
   .portrait { aspect-ratio: 1; max-height: calc(100svh - 11rem); min-height: 24rem; }
   .hero-body { margin-top: 1.25rem; }
   .actions .button { padding-inline: clamp(0.75rem, 1.7vw, 1.5rem); font-size: clamp(1rem, 0.5rem + 0.95vw, 1.125em); }
+  .live-pictures { order: -1; }
+  .live-pictures > :only-child { aspect-ratio: 4 / 3; }
   .work { grid-template-rows: auto 1fr; }
   .work-form { grid-column: 2; grid-row: 1 / 3; }
   #process { grid-column: 1; }
@@ -236,7 +254,7 @@ a:hover { text-decoration-thickness: 3px; }
 @media (min-width: 160rem) { html { font-size: 150%; } }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-@media (forced-colors: active) { .phone { border: 2px solid; } }
+@media (forced-colors: active) { .phone { border: 2px solid; } .symbol { --disc: Canvas; --line: CanvasText; } }
 @media print { .bar, .form, .skip { display: none; } .hero, .foot { background: none; color: #000; } }
 
 .programs li span { display: block; font-weight: 400; }
