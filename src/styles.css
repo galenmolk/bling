@@ -195,24 +195,17 @@ a:hover { text-decoration-thickness: 3px; }
 /* Testimonials: one lead quote, two quieter ones beside it, repeated in threes. Only three show until asked for all */
 .quotes { padding-top: var(--gap); }
 .quotes::after { content: ''; display: block; border-top: 1px solid var(--rule); margin-top: var(--gap); }
-.quotes-in { display: grid; gap: 2rem var(--gutter); margin-top: 1.5rem; }
-.quotes figure { margin: 0; }
+.quotes-in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem var(--gutter); margin-top: 1.5rem; }
+.quotes figure { margin: 0; grid-column: 1; }
 .quotes figure:not(.on) { display: none; }
-/* keeps the lead on top if the window narrows after some quotes have changed */
-.quotes-in:not(.all) figure:nth-child(3n + 2) { order: 1; }
-.quotes-in:not(.all) figure:nth-child(3n) { order: 2; }
+.quotes figure:nth-child(3n + 1) { grid-row: 1; }
+.quotes figure:nth-child(3n + 2) { grid-row: 2; }
+.quotes figure:nth-child(3n) { grid-row: 3; padding-top: 2rem; border-top: 1px solid var(--rule); }
 .quotes blockquote { margin: 0; }
 .quotes blockquote p { text-indent: -0.42em; }
 .quotes figure:nth-child(3n + 1) blockquote { font: 500 clamp(1.375rem, 1.1rem + 1.1vw, 1.875rem) / 1.4 var(--display); letter-spacing: -0.01em; }
 .quotes figcaption { margin-top: 0.9rem; font-size: 1rem; color: var(--ink-2); }
 .quotes figcaption strong { display: block; font-weight: 650; color: var(--ink); }
-.quotes figure:nth-child(3n), .quotes figure:nth-child(n + 4) { padding-top: 2rem; border-top: 1px solid var(--rule); }
-.quotes-in:not(.all) figure:not(:nth-child(3n)) { padding-top: 0; border-top: 0; }
-.quotes-in.all figure, .quotes-in.all figure > * { transition: none; }
-.quotes-more { display: flex; flex-wrap: wrap; gap: 0 2rem; margin-top: 1.25rem; }
-.quotes-more button { min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--lamp); font: 600 1rem / 1.35 var(--body); text-align: left; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; cursor: pointer; }
-.quotes-more button:hover { text-decoration-thickness: 3px; }
-@media (scripting: none) { .quotes-more { display: none; } }
 
 /* Report */
 .report { background: var(--pale); padding-block: var(--gap); }
@@ -259,8 +252,9 @@ a:hover { text-decoration-thickness: 3px; }
   .career li { grid-template-columns: 5rem minmax(0, calc(50% - 5rem - var(--gutter) / 2)) minmax(0, 1fr); }
   .career li > span:last-child { display: contents; }
   .quotes-in:not(.one) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .quotes-in:not(.one) figure { grid-column: 2; }
-  .quotes-in:not(.one) figure:nth-child(3n + 1) { grid-column: 1; grid-row: span 2; }
+  .quotes-in:not(.one) figure:nth-child(3n + 1) { grid-column: 1; grid-row: 1 / 3; }
+  .quotes-in:not(.one) figure:nth-child(3n + 2) { grid-column: 2; grid-row: 1; }
+  .quotes-in:not(.one) figure:nth-child(3n) { grid-column: 2; grid-row: 2; }
   .quotes-in.one figure { max-width: 48rem; }
   .hero-in { grid-template-rows: auto 1fr; row-gap: 0; align-items: start; }
   .hero-in > .hero-photo { grid-column: 2; grid-row: 1 / 3; max-width: none; }
@@ -276,14 +270,12 @@ a:hover { text-decoration-thickness: 3px; }
   .career-what { padding-left: var(--gutter); }
 }
 /* Quotes that take turns share one grid cell, which is always as tall as the longest of them, so the page never moves.
-   The old one fades out completely before the new one starts. Same condition as CAN_ROTATE in Testimonials.tsx. */
-@media (min-width: 60rem) and (prefers-reduced-motion: no-preference) {
-  .quotes-in:not(.one, .all) figure { grid-row: 1; transition: visibility 0s 1s; }
-  .quotes-in:not(.one, .all) figure:nth-child(3n + 1) { grid-row: 1 / 3; }
-  .quotes-in:not(.one, .all) figure:nth-child(3n) { grid-row: 2; }
-  .quotes-in:not(.all) figure > * { transition: opacity 1.4s 1s; }
-  .quotes-in:not(.all) figure:not(.on) { display: block; visibility: hidden; }
-  .quotes-in:not(.all) figure:not(.on) > * { opacity: 0; transition: opacity 1s; }
+   The old one fades out completely before the new one starts. */
+@media (prefers-reduced-motion: no-preference) {
+  .quotes figure { transition: visibility 0s 1s; }
+  .quotes figure > * { transition: opacity 1.4s 1s; }
+  .quotes figure:not(.on) { display: block; visibility: hidden; }
+  .quotes figure:not(.on) > * { opacity: 0; transition: opacity 1s; }
 }
 /* very large displays */
 @media (min-width: 120rem) { html { font-size: 118.75%; } }
