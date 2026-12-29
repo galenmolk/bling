@@ -1,6 +1,7 @@
 import { DurableObject } from 'cloudflare:workers'
-import { dayKey, isKnown, lastDays, table, type Day } from './numbers'
+import { byMonth, dayKey, isKnown, lastDays, table, type Day } from './numbers'
 import { page } from './page'
+import { readScenario, sendScenario } from './scenario'
 
 /**
  * Rob's live status.
@@ -9,6 +10,7 @@ import { page } from './page'
  *   GET  /numbers  how the site is doing (same sign-in)
  *   POST /login, /set, /logout
  *   POST /count   public: the site reports a visit or a click. Totals per day only, nothing about who.
+ *   POST /scenario public: the site's scenario form. Emailed to Rob, never stored here.
  * Files in public/ (app manifest and icons) are served by Cloudflare before this code runs.
  */
 interface Env {
@@ -17,6 +19,10 @@ interface Env {
   ROOM_URL?: string
   /** Sites allowed to report visits and clicks, separated by spaces. */
   SITE_ORIGINS: string
+  /** Scenario emails: from which address, to which, and the Resend key (a secret). No key = the site opens an email app instead. */
+  SCENARIO_FROM: string
+  SCENARIO_TO: string
+  RESEND_API_KEY?: string
 }
 
 export type Status = { state: 'live' | 'back' | 'off'; until?: number }
@@ -33,6 +39,9 @@ const COOKIE_DAYS = 180
 const MAX_TRIES = 10
 /** Far above real traffic. Keeps someone hammering /count from making the numbers absurd. */
 const MAX_PER_DAY = 2000
+/** Scenario emails: Resend's free plan stops at 100 a day. */
+const MAX_EMAILS_PER_DAY = 80
+const MAX_EMAILS_PER_VISITOR = 5
 const TRY_WINDOW = 15 * MINUTE
 
 /** When a status stops being true by itself. */
@@ -65,6 +74,24 @@ export class StatusStore extends DurableObject<Env> {
     const keys = lastDays(n).map((d) => `day:${d}`)
     const found = await this.ctx.storage.get<Day>(keys)
     return keys.map((k) => found.get(k) ?? {})
+  }
+  /** Every day ever counted. */
+  async allDays(): Promise<Map<string, Day>> {
+    return this.ctx.storage.list<Day>({ prefix: 'day:' })
+  }
+  /** Recent senders. In memory only, so addresses are never written down. */
+  private senders = new Map<string, number[]>()
+  async allowEmail(ip: string): Promise<boolean> {
+    const now = Date.now()
+    const recent = (this.senders.get(ip) ?? []).filter((t) => now - t < 60 * MINUTE)
+    const today = dayKey(now)
+    const sent = (await this.ctx.storage.get<{ day: string; n: number }>('emails')) ?? { day: today, n: 0 }
+    const n = sent.day === today ? sent.n : 0
+    if (recent.length >= MAX_EMAILS_PER_VISITOR || n >= MAX_EMAILS_PER_DAY) return false
+    if (this.senders.size > 500) this.senders.clear()
+    this.senders.set(ip, [...recent, now])
+    await this.ctx.storage.put('emails', { day: today, n: n + 1 })
+    return true
   }
   async clearTries() {
     await this.ctx.storage.delete('tries')
@@ -129,6 +156,17 @@ export default {
       return new Response(null, { status: 204 })
     }
 
+    if (url.pathname === '/scenario' && req.method === 'POST') {
+      const origin = req.headers.get('Origin') ?? ''
+      if (!env.SITE_ORIGINS.split(' ').includes(origin)) return new Response(null, { status: 403 })
+      const reply = (status: number) => new Response(null, { status, headers: { 'Access-Control-Allow-Origin': origin } })
+      if (!env.RESEND_API_KEY) return reply(503)
+      const scenario = readScenario(await req.text())
+      if (!scenario) return reply(400)
+      if (!(await store.allowEmail(req.headers.get('CF-Connecting-IP') ?? ''))) return reply(429)
+      return reply((await sendScenario(scenario, env.SCENARIO_FROM, env.SCENARIO_TO, env.RESEND_API_KEY)) ? 204 : 502)
+    }
+
     const key = env.STATUS_PASSCODE ?? ''
     if (key.length < 12) return html(page({ view: 'setup' }), 503)
 
@@ -139,7 +177,7 @@ export default {
     }
 
     if (url.pathname === '/numbers' && req.method === 'GET')
-      return (await signedIn(req, key)) ? html(page({ view: 'numbers', table: table(await store.days(30)) })) : home()
+      return (await signedIn(req, key)) ? html(page({ view: 'numbers', table: table(await store.days(30)) + byMonth(await store.allDays()) })) : home()
 
     // Reopening the address a form posted to: back to the page. The installed app has no address bar to fix it with.
     if (req.method === 'GET' && ['/login', '/set', '/logout'].includes(url.pathname)) return home()

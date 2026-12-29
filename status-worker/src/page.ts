@@ -28,7 +28,7 @@ ${v.error ? '' : '<p>You’re signed out on this device. Sign in to see and chan
     return `<p class="room"><a href="/">Back to your status</a></p>
 <h1>Your website’s numbers</h1>
 ${v.table}
-<p class="small">Counts clicks, not people: one person visiting twice is two visits, and a tap on your number doesn’t prove they called. No names or personal details are kept.</p>`
+<p class="small">Counts clicks, not people: one person visiting twice is two visits, and a tap on your number doesn’t prove they called. “Got in touch” adds up calls, video, scenarios and email. Monthly totals are kept for good. Names and personal details never are.</p>`
 
   const { state, until } = v.status
   const time = until ? `<time data-t="${until}"></time>` : ''

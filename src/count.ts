@@ -6,7 +6,7 @@ const url = site.liveCall.statusUrl.replace(/\/status$/, '/count')
  * Tells Rob's own status Worker that something happened, so his private page can show daily totals.
  * No cookies, and nothing about who the visitor is. Names must match status-worker/src/numbers.ts.
  */
-function count(what: string) {
+export function count(what: string) {
   try {
     if (localStorage.getItem('dontcount')) return
   } catch {
@@ -57,6 +57,5 @@ export function startCounting() {
   document.addEventListener('submit', (e) => {
     const form = e.target as Element
     if (form.matches('.signup')) count('signup')
-    if (form.matches('.form')) count('scenario')
   })
 }

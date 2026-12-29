@@ -25,6 +25,16 @@ The site reports visits and a few clicks to `/count`, and `/numbers` shows Rob t
 - Links tagged `?from=daily`, `?from=signature` or `?from=linkedin` show up under their own name.
 - Opening the site once with `?count=off` leaves that browser out.
 
+## The scenario form
+
+The site posts its form to `/scenario`, which emails it to `SCENARIO_TO` through [Resend](https://resend.com). Replies go to the person who wrote. Nothing is stored here.
+
+1. In Resend, add the domain in `SCENARIO_FROM` and copy its DNS records to the domain's DNS.
+2. Create an API key that can only send.
+3. In Cloudflare, add it to this Worker as a secret named `RESEND_API_KEY`.
+
+Without the key, the form opens the visitor's own email app instead.
+
 ## Set up in a Cloudflare account
 
 1. Workers & Pages > Create application > GitHub, and pick this repo.

@@ -4,12 +4,12 @@ import { copy, gmail, outlook, type Message } from './mail'
 import { site } from './site'
 
 /** Shown after an email button is pressed: other ways to send the same message if no email app opened. */
-export function MailFallback({ message }: { message: Message }) {
+export function MailFallback({ message, intro = 'If your email didn’t open, use one of these:' }: { message: Message; intro?: string }) {
   const [copied, setCopied] = useState<boolean | null>(null)
 
   return (
     <div className="fallback">
-      <p>If your email didn’t open, use one of these:</p>
+      <p>{intro}</p>
       <div className="fallback-ways">
         <ExternalLink href={gmail(message)}>Gmail</ExternalLink>
         <ExternalLink href={outlook(message)}>Outlook</ExternalLink>

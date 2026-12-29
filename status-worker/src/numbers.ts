@@ -3,7 +3,7 @@ export const ACTIONS = {
   visit: 'Visits',
   call: 'Tapped your phone number',
   video: 'Clicked to join your video call',
-  scenario: 'Wrote you a scenario',
+  scenario: 'Sent you a scenario',
   email: 'Clicked your email address',
   signup: 'Signed up for the daily update',
   broker: 'Clicked to become an approved broker',
@@ -45,4 +45,21 @@ export function table(days: Day[]) {
     `<thead><tr><th scope="col">${title}</th><th scope="col">Last 7 days</th><th scope="col">7 days before</th><th scope="col">Last 30 days</th></tr></thead>`
   return `<table>${head('What people did')}<tbody>${Object.entries(ACTIONS).map(([k, l]) => row(l, k)).join('')}</tbody></table>
 <table>${head('Where visits came from')}<tbody>${Object.entries(SOURCES).map(([k, l]) => row(l, `from:${k}`)).join('')}</tbody></table>`
+}
+
+/** Every month since counting began, newest first. */
+export function byMonth(days: Map<string, Day>) {
+  const months = new Map<string, Day[]>()
+  for (const [key, day] of days) {
+    const month = key.slice(4, 11)
+    months.set(month, [...(months.get(month) ?? []), day])
+  }
+  if (!months.size) return ''
+  const name = (m: string) =>
+    new Date(`${m}-15T12:00:00Z`).toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+  const rows = [...months].sort(([a], [b]) => (a < b ? 1 : -1)).map(([m, d]) => {
+    const touch = ['call', 'video', 'scenario', 'email'].reduce((t, w) => t + sum(d, w), 0)
+    return `<tr><th scope="row">${name(m)}</th><td>${sum(d, 'visit')}</td><td>${touch}</td><td>${sum(d, 'signup')}</td></tr>`
+  })
+  return `<table><thead><tr><th scope="col">Month by month</th><th scope="col">Visits</th><th scope="col">Got in touch</th><th scope="col">Daily update</th></tr></thead><tbody>${rows.join('')}</tbody></table>`
 }
