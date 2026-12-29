@@ -15,7 +15,9 @@ export const site = {
   linkedin: 'https://www.linkedin.com/in/rob-anrud-17a37b6/',
 
   /** Square photo of Rob in /public, at least 1200 x 1200, e.g. 'rob.jpg'. Empty = placeholder in preview only. */
-  photo: '',
+  photo: './rob.jpg',
+  /** true while we use his LinkedIn photo. Adds a note under it in preview; set to false with the real photo. */
+  photoIsPlaceholder: true,
   /** Rob's individual NMLS ID, if he has one. Empty = not shown. */
   nmlsId: '',
   /** Mailchimp form "action" URL. Empty = the signup opens a pre-written email to Rob. */

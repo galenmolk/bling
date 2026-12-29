@@ -45,6 +45,9 @@ export function App() {
                 ) : (
                   <div className="placeholder">Photo of Rob</div>
                 )}
+                {site.photo && site.photoIsPlaceholder && !site.live && (
+                  <p>Placeholder: LinkedIn photo, until Rob sends a new one</p>
+                )}
               </div>
             )}
             <div className="hero-body">
