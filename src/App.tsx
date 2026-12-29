@@ -54,8 +54,7 @@ export function App() {
             )}
             <div className="hero-body">
               <p className="lede">
-                I work at {employer.name} helping brokers and bankers grow their businesses. I’ve been in mortgages
-                since 1986, including 18 years as a loan officer.
+                I work at {employer.name} helping brokers and bankers grow their businesses.
               </p>
               <a className="phone" href={`tel:${phone.tel}`}>{phone.display}</a>
               <div className="actions">
