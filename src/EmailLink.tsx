@@ -8,16 +8,25 @@ export function EmailLink({ className }: { className?: string }) {
 
   useEffect(() => {
     if (!copied) return
-    const t = setTimeout(() => setCopied(false), 4000)
+    const t = setTimeout(() => setCopied(false), 2500)
     return () => clearTimeout(t)
   }, [copied])
 
   return (
-    <span className="email">
-      <a className={className} href={`mailto:${site.email}`} onClick={async () => setCopied(await copy(site.email))}>
-        {site.email}
+    <>
+      <a
+        className={className}
+        href={`mailto:${site.email}`}
+        aria-label={site.email}
+        onClick={async () => setCopied(await copy(site.email))}
+      >
+        {/* Both are always laid out, so the swap never moves anything around it. */}
+        <span className="swap email-swap">
+          <span hidden={copied}>{site.email}</span>
+          <span hidden={!copied}>Address copied</span>
+        </span>
       </a>
-      <span className="email-copied" role="status">{copied && 'Address copied'}</span>
-    </span>
+      <span className="sr" role="status">{copied && 'Address copied'}</span>
+    </>
   )
 }
