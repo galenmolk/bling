@@ -123,8 +123,7 @@ export function App() {
             <div>
               <h2>{site.report.name}</h2>
               <p>
-                Every day I go through the rate sheet, highlight it by hand, and email it out with a short note
-                on the bond market.
+                Every day I go through the rate sheet, highlight points of interest and provide product updates.
               </p>
             </div>
             <ReportSignup />
