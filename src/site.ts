@@ -38,7 +38,10 @@ export const site = {
     /** When he's usually there, to finish "I'm usually available ...", e.g. 'weekdays from 10 to noon Eastern'. */
     hours: '',
     /** One picture (Rob on a call) or two (Rob and a client, side by side). Get the client's permission first. */
-    pictures: <{ src: string; alt: string }[]>[],
+    pictures: <{ src: string; alt: string }[]>[
+      { src: './call-rob.jpg', alt: 'Rob on a video call' },
+      { src: './call-visitor.jpg', alt: 'The person he’s talking to, smiling' },
+    ],
   },
 
   employer: {
