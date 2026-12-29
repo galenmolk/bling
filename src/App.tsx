@@ -4,7 +4,7 @@ import { LinkedInIcon } from './LinkedInIcon'
 import { LiveCall } from './LiveCall'
 import { ReportSignup } from './ReportSignup'
 import { site } from './site'
-import { useStatus } from './useStatus'
+import { statusText, useStatus } from './useStatus'
 
 const { employer, phone } = site
 const showPhoto = !site.live || !!site.photo
@@ -35,42 +35,44 @@ export function App() {
 
       <main id="main">
         <section className="hero" id="top">
-          <div className={`wrap hero-in${showPhoto ? ' has-photo' : ''}`}>
+          <div className="wrap hero-in">
             <h1>
               <span className="h1-name">Rob Anrud<span className="sr">, </span></span>
               <span className="h1-role">wholesale mortgage account executive</span>
             </h1>
-            {showPhoto && (
+            {(showPhoto || showLive) && (
               <div className="hero-photo">
-                {site.photo ? (
-                  <img src={site.photo} alt="Rob Anrud" width="800" height="800" fetchPriority="high" />
+                {showPhoto && (site.photo ? (
+                  <img className="portrait" src={site.photo} alt="Rob Anrud" width="800" height="800" fetchPriority="high" />
                 ) : (
-                  <div className="placeholder">Photo of Rob</div>
+                  <div className="portrait placeholder">Photo of Rob</div>
+                ))}
+                {showLive && (
+                  <a className="video" href="#live">
+                    <strong>{status?.state === 'live' ? 'Join me on video now' : 'Talk to me on video'}</strong>
+                    {/* Always one line, so nothing moves when the status arrives. */}
+                    <span>{statusText(status) || 'No account or login needed'}</span>
+                  </a>
                 )}
-                {site.photo && site.photoIsPlaceholder && !site.live && (
-                  <p>Placeholder</p>
-                )}
+                {site.photo && site.photoIsPlaceholder && !site.live && <p>Placeholder</p>}
               </div>
             )}
-            <div className="hero-body">
-              <p className="lede">
-                I work with mortgage brokers and loan officers at {employer.name}. I’ve been in mortgages since
-                1986, including 18 years as a loan officer.
-              </p>
-              <div className="contact">
-                <a className="phone" href={`tel:${phone.tel}`}>{phone.display}</a>
-                <p><a className="link" href={`mailto:${site.email}`}>{site.email}</a></p>
-              </div>
-              <div className="actions">
-                <a className="button" href="#send">Send me a scenario</a>
-                {showLive && <a className="button" href="#live">{status?.state === 'live' ? 'Join me on video now' : 'Talk to me on video'}</a>}
-              </div>
-              <div className="actions profiles">
-                <ExternalLink href={site.linkedin}><LinkedInIcon />LinkedIn</ExternalLink>
-                <ExternalLink href={employer.url}>
-                  {employer.logo ? <img src={employer.logo} alt={employer.name} height="28" /> : employer.name}
-                </ExternalLink>
-              </div>
+            <p className="lede">
+              I work with mortgage brokers and loan officers at {employer.name}. I’ve been in mortgages since
+              1986, including 18 years as a loan officer.
+            </p>
+            <div className="hero-call">
+              <a className="phone" href={`tel:${phone.tel}`}>{phone.display}</a>
+            </div>
+            <div className="hero-links">
+              <a className="link" href="#send">Send me a scenario</a>
+              <a className="link" href={`mailto:${site.email}`}>{site.email}</a>
+            </div>
+            <div className="hero-links hero-profiles">
+              <ExternalLink className="link" href={site.linkedin}><LinkedInIcon />LinkedIn</ExternalLink>
+              <ExternalLink className="link" href={employer.url}>
+                {employer.logo ? <img src={employer.logo} alt={employer.name} height="28" /> : employer.name}
+              </ExternalLink>
             </div>
           </div>
         </section>

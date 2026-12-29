@@ -1,6 +1,6 @@
 import { ExternalLink } from './ExternalLink'
 import { site } from './site'
-import { clock, type Status } from './useStatus'
+import { statusText, type Status } from './useStatus'
 
 /**
  * "Talk to me live on video". Until `liveCall.url` is set, the preview shows it with a placeholder picture and
@@ -29,9 +29,7 @@ export function LiveCall({ status }: { status: Status | null }) {
             question about MGenius.
           </p>
           <div className="live-status" role="status">
-            {status?.state === 'live' && <p className="on">I’m in the room now.</p>}
-            {status?.state === 'back' && <p>I’ll be back around {clock(status.until ?? 0)}.</p>}
-            {status?.state === 'off' && <p>I’m not in the room right now.</p>}
+            {status && <p className={status.state === 'live' ? 'on' : undefined}>{statusText(status)}</p>}
           </div>
           {hours && <p>I’m usually in the room {hours}.</p>}
           <div className="live-join">
