@@ -70,6 +70,7 @@ a:hover { text-decoration-thickness: 3px; }
 .hero-in, .work, .report-in, .about { display: grid; gap: 2.75rem var(--gutter); }
 
 /* Standalone links: 44px tall to tap */
+.link, .profiles a, .foot li a { position: relative; }
 .link { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; color: var(--lamp); }
 
 /* Hero */

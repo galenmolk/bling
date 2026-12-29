@@ -1,3 +1,4 @@
+import { ExternalLink } from './ExternalLink'
 import { site } from './site'
 
 /**
@@ -28,7 +29,7 @@ export function LiveCall() {
           {hours && <p>I’m usually in the room {hours}.</p>}
           <div className="live-join">
             {url ? (
-              <a className="button" href={url}>Join the video call</a>
+              <ExternalLink className="button" href={url}>Join the video call</ExternalLink>
             ) : (
               <button className="button" type="button" disabled>Join the video call</button>
             )}

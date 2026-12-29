@@ -1,3 +1,4 @@
+import { ExternalLink } from './ExternalLink'
 import { ContactForm } from './ContactForm'
 import { LinkedInIcon } from './LinkedInIcon'
 import { LiveCall } from './LiveCall'
@@ -50,10 +51,10 @@ export function App() {
                 </div>
               </div>
               <div className="profiles">
-                <a href={site.linkedin}><LinkedInIcon />LinkedIn</a>
-                <a href={employer.url}>
+                <ExternalLink href={site.linkedin}><LinkedInIcon />LinkedIn</ExternalLink>
+                <ExternalLink href={employer.url}>
                   {employer.logo ? <img src={employer.logo} alt={employer.name} height="28" /> : employer.name}
-                </a>
+                </ExternalLink>
               </div>
             </div>
             <ContactForm />
@@ -79,12 +80,12 @@ export function App() {
             <div className="step">
               <h3>New to {employer.shortName}</h3>
               <p>To get approved, you need a valid NMLS ID, a current broker license and a company in good standing.</p>
-              <p><a className="link" href={employer.approvalUrl}>Become an approved broker</a></p>
+              <p><ExternalLink className="link" href={employer.approvalUrl}>Become an approved broker</ExternalLink></p>
             </div>
             <div className="step">
               <h3>Already approved</h3>
               <p>Submit loans and check status in MGenius, or call me.</p>
-              <p><a className="link" href={employer.portalUrl}>Sign in to MGenius</a></p>
+              <p><ExternalLink className="link" href={employer.portalUrl}>Sign in to MGenius</ExternalLink></p>
             </div>
           </div>
         </section>
@@ -139,7 +140,7 @@ export function App() {
             <ul>
               <li><a href={`tel:${phone.tel}`}>{phone.display}</a></li>
               <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
-              <li><a href={site.linkedin}><LinkedInIcon />LinkedIn</a></li>
+              <li><ExternalLink href={site.linkedin}><LinkedInIcon />LinkedIn</ExternalLink></li>
             </ul>
           </div>
           <div>
@@ -148,7 +149,7 @@ export function App() {
             <p>{employer.address[0]}</p>
             <p>{employer.address[1]}</p>
             <ul>
-              <li><a href={employer.nmlsUrl}>NMLS Consumer Access</a></li>
+              <li><ExternalLink href={employer.nmlsUrl}>NMLS Consumer Access</ExternalLink></li>
             </ul>
           </div>
           <p className="foot-legal">
