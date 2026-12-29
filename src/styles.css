@@ -133,7 +133,7 @@ a:hover { text-decoration-thickness: 3px; }
 .form-status:empty { display: none; }
 
 /* Email: what to do when the visitor has no email app */
-.email-swap { text-align: left; }
+.swap.email-swap { text-align: left; }
 .fallback { font-size: 1rem; }
 .fallback p { margin: 0; }
 .fallback-ways { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
