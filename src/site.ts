@@ -33,6 +33,8 @@ export const site = {
   liveCall: {
     /** Room link. Empty = inactive button in preview, and no section at all once the site is live. */
     url: '',
+    /** Address of the status service (see status-worker/), ending in /status. Empty = no status shown. */
+    statusUrl: '',
     /** When he's usually there, to finish "I'm usually in the room ...", e.g. 'weekdays from 10 to noon Eastern'. */
     hours: '',
     /** One picture (Rob on a call) or two (Rob and a client, side by side). Get the client's permission first. */

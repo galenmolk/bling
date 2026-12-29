@@ -1,0 +1,138 @@
+import { DurableObject } from 'cloudflare:workers'
+import { page } from './page'
+
+/**
+ * Rob's live status.
+ *   GET  /status  public: { state: 'live' | 'back' | 'off', until?: ms }
+ *   GET  /        Rob's private page (passcode, then a cookie)
+ *   POST /login, /set, /logout
+ */
+interface Env {
+  STORE: DurableObjectNamespace<StatusStore>
+  STATUS_PASSCODE?: string
+}
+
+export type Status = { state: 'live' | 'back' | 'off'; until?: number }
+
+const MINUTE = 60_000
+/** "Live" turns itself off after this, in case Rob forgets. */
+const LIVE_FOR = 120 * MINUTE
+/** "Back at 2:30" stays up this long past 2:30 before it becomes "off". */
+const BACK_GRACE = 10 * MINUTE
+const COOKIE_DAYS = 180
+const MAX_TRIES = 10
+const TRY_WINDOW = 15 * MINUTE
+
+export class StatusStore extends DurableObject<Env> {
+  async read(): Promise<Status> {
+    const s = (await this.ctx.storage.get<Status>('status')) ?? { state: 'off' }
+    const end = (s.until ?? 0) + (s.state === 'back' ? BACK_GRACE : 0)
+    return s.state !== 'off' && Date.now() < end ? s : { state: 'off' }
+  }
+  async write(s: Status) {
+    await this.ctx.storage.put('status', s)
+  }
+  /** Counts a passcode attempt. False = too many wrong ones lately. */
+  async allowTry(): Promise<boolean> {
+    const now = Date.now()
+    let t = (await this.ctx.storage.get<{ n: number; from: number }>('tries')) ?? { n: 0, from: now }
+    if (now - t.from > TRY_WINDOW) t = { n: 0, from: now }
+    if (t.n >= MAX_TRIES) return false
+    await this.ctx.storage.put('tries', { ...t, n: t.n + 1 })
+    return true
+  }
+  async clearTries() {
+    await this.ctx.storage.delete('tries')
+  }
+}
+
+const enc = new TextEncoder()
+
+async function sign(text: string, key: string) {
+  const k = await crypto.subtle.importKey('raw', enc.encode(key), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+  const sig = new Uint8Array(await crypto.subtle.sign('HMAC', k, enc.encode(text)))
+  return [...sig].map((b) => b.toString(16).padStart(2, '0')).join('')
+}
+
+/** Compares equal-length digests without leaking where they differ. */
+function same(a: string, b: string) {
+  if (a.length !== b.length) return false
+  let d = 0
+  for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i)
+  return d === 0
+}
+
+async function signedIn(req: Request, key: string) {
+  const [exp, sig] = (/(?:^|;\s*)rob=([^;]+)/.exec(req.headers.get('Cookie') ?? '')?.[1] ?? '').split('.')
+  return !!sig && Number(exp) > Date.now() && same(sig, await sign(`session:${exp}`, key))
+}
+
+const cookie = (value: string, maxAge: number) =>
+  `rob=${value}; Path=/; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Strict`
+
+const html = (body: string, status = 200) =>
+  new Response(body, {
+    status,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Robots-Tag': 'noindex',
+      'Referrer-Policy': 'same-origin',
+      'Content-Security-Policy':
+        "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+    },
+  })
+
+const home = (setCookie?: string) =>
+  new Response(null, { status: 303, headers: { Location: '/', ...(setCookie && { 'Set-Cookie': setCookie }) } })
+
+export default {
+  async fetch(req, env): Promise<Response> {
+    const url = new URL(req.url)
+    const store = env.STORE.get(env.STORE.idFromName('rob'))
+
+    if (url.pathname === '/status' && req.method === 'GET') {
+      return Response.json(await store.read(), {
+        headers: { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' },
+      })
+    }
+
+    const key = env.STATUS_PASSCODE ?? ''
+    if (key.length < 12) return html(page({ view: 'setup' }), 503)
+
+    if (url.pathname === '/' && req.method === 'GET') {
+      return (await signedIn(req, key))
+        ? html(page({ view: 'controls', status: await store.read() }))
+        : html(page({ view: 'login' }))
+    }
+
+    if (req.method === 'POST') {
+      // Only this page's own forms may post.
+      if (req.headers.get('Origin') !== url.origin) return new Response('Forbidden', { status: 403 })
+
+      if (url.pathname === '/login') {
+        if (!(await store.allowTry())) return html(page({ view: 'login', error: 'Too many tries. Wait 15 minutes, then try again.' }), 429)
+        const given = String((await req.formData()).get('passcode') ?? '')
+        if (!same(await sign(given, 'compare'), await sign(key, 'compare')))
+          return html(page({ view: 'login', error: 'That passcode isn’t right. Try again.' }), 401)
+        await store.clearTries()
+        const exp = Date.now() + COOKIE_DAYS * 24 * 60 * MINUTE
+        return home(cookie(`${exp}.${await sign(`session:${exp}`, key)}`, COOKIE_DAYS * 86400))
+      }
+
+      if (url.pathname === '/logout') return home(cookie('', 0))
+
+      if (url.pathname === '/set') {
+        if (!(await signedIn(req, key))) return home()
+        const to = String((await req.formData()).get('to'))
+        const now = Date.now()
+        if (to === 'live') await store.write({ state: 'live', until: now + LIVE_FOR })
+        else if (to === 'off') await store.write({ state: 'off' })
+        else if (['15', '30', '60'].includes(to)) await store.write({ state: 'back', until: now + Number(to) * MINUTE })
+        else return new Response('Bad request', { status: 400 })
+        return home()
+      }
+    }
+    return new Response('Not found', { status: 404 })
+  },
+} satisfies ExportedHandler<Env>

@@ -4,12 +4,14 @@ import { LinkedInIcon } from './LinkedInIcon'
 import { LiveCall } from './LiveCall'
 import { ReportSignup } from './ReportSignup'
 import { site } from './site'
+import { useStatus } from './useStatus'
 
 const { employer, phone } = site
 const showPhoto = !site.live || !!site.photo
 const showLive = !site.live || !!site.liveCall.url
 
 export function App() {
+  const status = useStatus()
   return (
     <>
       <a className="skip" href="#main">Skip to content</a>
@@ -46,7 +48,7 @@ export function App() {
                   <div className="placeholder">Photo of Rob</div>
                 )}
                 {site.photo && site.photoIsPlaceholder && !site.live && (
-                  <p>Placeholder: LinkedIn photo, until Rob sends a new one</p>
+                  <p>Placeholder</p>
                 )}
               </div>
             )}
@@ -61,7 +63,7 @@ export function App() {
               </div>
               <div className="actions">
                 <a className="button" href="#send">Send me a scenario</a>
-                {showLive && <a className="button" href="#live">Talk to me on video</a>}
+                {showLive && <a className="button" href="#live">{status?.state === 'live' ? 'Join me on video now' : 'Talk to me on video'}</a>}
               </div>
               <div className="actions profiles">
                 <ExternalLink href={site.linkedin}><LinkedInIcon />LinkedIn</ExternalLink>
@@ -73,7 +75,7 @@ export function App() {
           </div>
         </section>
 
-        <LiveCall />
+        <LiveCall status={status} />
 
         <section className="work wrap">
           <div id="programs">
@@ -91,17 +93,18 @@ export function App() {
             <ContactForm />
           </div>
           <div id="process">
-            <h2>Working with {employer.shortName}</h2>
-            <div className="step">
-              <h3>New to {employer.shortName}</h3>
-              <p>To get approved, you need a valid NMLS ID, a current broker license and a company in good standing.</p>
-              <p><ExternalLink className="link" href={employer.approvalUrl}>Become an approved broker</ExternalLink></p>
-            </div>
-            <div className="step">
-              <h3>Already approved</h3>
-              <p>Submit loans and check status in MGenius, or call me.</p>
-              <p><ExternalLink className="link" href={employer.portalUrl}>Sign in to MGenius</ExternalLink></p>
-            </div>
+            <h2>Get approved with {employer.shortName}</h2>
+            <p>You’ll need:</p>
+            <ul className="needs">
+              <li>A valid NMLS ID</li>
+              <li>A current broker license</li>
+              <li>A company in good standing</li>
+            </ul>
+            <ExternalLink className="button" href={employer.approvalUrl}>Become an approved broker</ExternalLink>
+            <p className="approved">
+              Already approved? <ExternalLink href={employer.portalUrl}>Sign in to MGenius</ExternalLink> to submit loans
+              and check status.
+            </p>
           </div>
         </section>
 

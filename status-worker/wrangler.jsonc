@@ -1,0 +1,11 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Must match the Worker's name in the Cloudflare dashboard.
+  "name": "rob-status",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "durable_objects": { "bindings": [{ "name": "STORE", "class_name": "StatusStore" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["StatusStore"] }]
+  // STATUS_PASSCODE is a secret. Set it in the dashboard, never here: this repo is public.
+}
