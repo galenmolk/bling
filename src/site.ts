@@ -5,7 +5,7 @@
 export const site = {
   /** false = search engines are told to stay out. Flip to true at launch, after Rob and Mega approve. */
   live: false,
-  previewUrl: 'https://galenmolk.github.io/bling/',
+  previewUrl: 'https://robanrud.com/',
   liveUrl: 'https://robanrud.com/',
 
   name: 'Rob Anrud',
