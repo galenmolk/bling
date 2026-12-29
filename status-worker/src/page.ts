@@ -3,7 +3,7 @@ import type { Status } from './index'
 type View =
   | { view: 'setup' }
   | { view: 'login'; error?: string }
-  | { view: 'controls'; status: Status }
+  | { view: 'controls'; status: Status; room?: string }
 
 const button = (to: string, label: string, kind = '') =>
   `<button name="to" value="${to}" class="${kind}">${label}</button>`
@@ -31,6 +31,7 @@ function body(v: View) {
   }[state]
   return `<h1>Rob’s live status</h1>
 <p class="now ${state}" role="status">${now}</p>
+${v.room?.startsWith('https://') ? `<p class="room"><a href="${v.room.replace(/["&<>]/g, '')}" target="_blank" rel="noopener">Open my video room</a></p>` : ''}
 <form method="post" action="/set">
   ${live ? button('more', 'Add 1 hour') : button('live', 'I’m live', 'live')}
 </form>
@@ -86,5 +87,7 @@ legend{margin-bottom:.4rem;padding:0}
 fieldset button{font-size:1.0625rem}
 .now{margin:0;padding:1rem;border-radius:4px;font-size:1.25rem;font-weight:600;background:#e6efe6}
 .now.live{background:#ffe94a}
+.room{margin:.5rem 0 0}
+.room a{display:inline-block;padding:.6rem 0;font-weight:600;color:#14503c}
 .error{margin:0;font-weight:600;color:#a11}
 </style></head><body><main>${body(v)}</main></body></html>`

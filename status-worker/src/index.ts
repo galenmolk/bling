@@ -10,6 +10,7 @@ import { page } from './page'
 interface Env {
   STORE: DurableObjectNamespace<StatusStore>
   STATUS_PASSCODE?: string
+  ROOM_URL?: string
 }
 
 export type Status = { state: 'live' | 'back' | 'off'; until?: number }
@@ -105,7 +106,7 @@ export default {
 
     if (url.pathname === '/' && req.method === 'GET') {
       return (await signedIn(req, key))
-        ? html(page({ view: 'controls', status: await store.read() }))
+        ? html(page({ view: 'controls', status: await store.read(), room: env.ROOM_URL }))
         : html(page({ view: 'login' }))
     }
 
