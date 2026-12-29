@@ -1,3 +1,4 @@
+import { EmailLink } from './EmailLink'
 import { ExternalLink } from './ExternalLink'
 import { ContactForm } from './ContactForm'
 import { LinkedInIcon } from './LinkedInIcon'
@@ -70,7 +71,7 @@ export function App() {
                 <a className="button" href="#send">Send me a scenario</a>
               </div>
               <div className="hero-links">
-                <a className="link" href={`mailto:${site.email}`}>{site.email}</a>
+                <EmailLink className="link" />
                 <ExternalLink className="link" href={employer.url}>
                   {employer.logo ? <img src={employer.logo} alt={employer.name} height="28" /> : employer.name}
                 </ExternalLink>
@@ -163,7 +164,7 @@ export function App() {
             {site.nmlsId && <p>NMLS ID {site.nmlsId}</p>}
             <ul>
               <li><a href={`tel:${phone.tel}`}>{phone.display}</a></li>
-              <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+              <li><EmailLink /></li>
               <li><ExternalLink href={site.linkedin}><LinkedInIcon />Connect with me on LinkedIn</ExternalLink></li>
             </ul>
           </div>

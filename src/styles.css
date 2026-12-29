@@ -132,6 +132,15 @@ a:hover { text-decoration-thickness: 3px; }
 .form-status { font-size: 1rem; }
 .form-status:empty { display: none; }
 
+/* Email: what to do when the visitor has no email app */
+.email { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0 0.75rem; }
+.email-copied { font-size: 1rem; }
+.fallback { font-size: 1rem; }
+.fallback p { margin: 0; }
+.fallback-ways { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+.fallback-ways > * { position: relative; display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.report .fallback { margin-top: 1rem; }
+
 /* Live video */
 .live { background: var(--pale); padding-block: var(--gap); }
 .live-in { display: grid; gap: 2.5rem var(--gutter); align-items: center; }

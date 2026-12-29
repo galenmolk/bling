@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import { mailto } from './mail'
-import { site } from './site'
+import { mailto, type Message } from './mail'
+import { MailFallback } from './MailFallback'
 
 const fields = [
   { id: 'name', label: 'Name', auto: 'name', type: 'text', required: true },
@@ -9,7 +9,7 @@ const fields = [
 ] as const
 
 export function ContactForm() {
-  const [opened, setOpened] = useState('')
+  const [sent, setSent] = useState<Message | null>(null)
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -24,9 +24,12 @@ export function ContactForm() {
       get('company'),
       get('phone'),
     ].filter((l, i) => i < 4 || l)
-    const href = mailto(`${get('name')}${get('company') ? `, ${get('company')}` : ''}`, lines.join('\n'))
-    setOpened(href)
-    window.location.href = href
+    const message = {
+      subject: `Scenario from ${get('name')}${get('company') ? `, ${get('company')}` : ''}`,
+      body: lines.join('\n'),
+    }
+    setSent(message)
+    window.location.href = mailto(message)
   }
 
   return (
@@ -47,14 +50,9 @@ export function ContactForm() {
         personal details.
       </p>
       <button className="button" type="submit">Email Rob</button>
-      <p className="form-status" role="status">
-        {opened && (
-          <>
-            Your email app should be open with this filled in. If it isn’t, <a href={opened}>try again</a> or
-            write to {site.email}.
-          </>
-        )}
-      </p>
+      <div className="form-status" aria-live="polite">
+        {sent && <MailFallback key={sent.body} message={sent} />}
+      </div>
     </form>
   )
 }

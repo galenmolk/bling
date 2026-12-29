@@ -1,15 +1,21 @@
+import { useState } from 'react'
 import { mailto } from './mail'
+import { MailFallback } from './MailFallback'
 import { site } from './site'
 
+const request = {
+  subject: 'Add me to the daily report',
+  body: 'Hi Rob,\n\nPlease add me to your daily report.\n\nName:\nCompany:\n',
+}
+
 export function ReportSignup() {
+  const [asked, setAsked] = useState(false)
   if (!site.mailchimpAction) {
     return (
-      <a
-        className="button"
-        href={mailto('Add me to the daily report', 'Hi Rob,\n\nPlease add me to your daily report.\n\nName:\nCompany:\n')}
-      >
-        Get the daily report
-      </a>
+      <div className="signup" aria-live="polite">
+        <a className="button" href={mailto(request)} onClick={() => setAsked(true)}>Get the daily report</a>
+        {asked && <MailFallback message={request} />}
+      </div>
     )
   }
   return (
