@@ -17,68 +17,49 @@ const quotes = site.testimonials.length ? site.testimonials : site.live ? [] : p
 /** Same condition as the fading rules in styles.css. Stacked layouts and reduced motion get the button only. */
 const CAN_ROTATE = '(min-width: 60rem) and (prefers-reduced-motion: no-preference)'
 
+const EVERY = 10_000
+
 /** Three places on the page. Quotes 1, 4, 7 take turns in the first, 2, 5, 8 in the second, 3, 6, 9 in the third. */
 export function Testimonials() {
-  const [{ shown, turn }, setRotation] = useState({ shown: [0, 1, 2], turn: 0 })
+  const [{ shown, next }, setRotation] = useState({ shown: [0, 1, 2], next: 0 })
   const [all, setAll] = useState(false)
-  const [mode, setMode] = useState<'auto' | 'stopped' | 'restarted'>('auto')
   const grid = useRef<HTMLDivElement>(null)
-  const toggle = useRef<HTMLButtonElement>(null)
   const more = quotes.length > 3 && !all
 
+  // One quote changes every ten seconds, so each stays up for about thirty.
   useEffect(() => {
     const el = grid.current
-    if (!more || mode === 'stopped' || !el) return
-    const section = el.parentElement!
-    const canRotate = matchMedia(CAN_ROTATE)
-    // About 15 seconds for three quotes. Only one changes at a time, so each stays up for about 45.
-    const wait = shown.reduce((words, i) => words + (quotes[i]?.quote.split(' ').length ?? 0), 0) * 150
+    if (!more || !el) return
+    const places = Math.min(3, quotes.length - 3)
     let timer = 0
-    let inView = false
 
-    const reading = () => {
-      const focused = section.querySelector(':focus-visible')
+    const change = () => {
       const selection = getSelection()
-      return (
-        el.matches(':hover') ||
-        // Pressing "Let these change again" leaves focus on that button. It must not hold things up.
-        (focused && !(mode === 'restarted' && focused === toggle.current)) ||
-        (selection && !selection.isCollapsed && selection.containsNode(el, true))
-      )
-    }
-    const next = () => {
-      if (!canRotate.matches || !inView || document.hidden || reading()) return restart()
-      const place = turn % Math.min(3, quotes.length - 3)
+      const selecting = selection && !selection.isCollapsed && selection.containsNode(el, true)
+      if (document.hidden || selecting || !matchMedia(CAN_ROTATE).matches) return
+      // Never change the quote under the pointer: someone may be reading it. Change the next one instead.
+      const pointedAt = shown.findIndex((q) => el.children[q]?.matches(':hover'))
+      const place = pointedAt === next ? (next + 1) % places : next
+      if (place === pointedAt) return
       setRotation({
         shown: shown.map((q, i) => (i !== place ? q : q + 3 < quotes.length ? q + 3 : place)),
-        turn: turn + 1,
+        next: (place + 1) % places,
       })
-    }
-    // Any sign of reading starts the wait over, so nothing changes right after the pointer leaves.
-    const restart = () => {
-      clearTimeout(timer)
-      timer = window.setTimeout(next, wait)
     }
 
     const observer = new IntersectionObserver(
       ([entry]) => {
-        inView = entry.intersectionRatio >= 0.5
-        restart()
+        clearInterval(timer)
+        if (entry.isIntersecting) timer = window.setInterval(change, EVERY)
       },
-      { threshold: 0.5 },
+      { threshold: 0.4 },
     )
     observer.observe(el)
-    const stop = new AbortController()
-    const on = { signal: stop.signal }
-    for (const type of ['pointerenter', 'pointerleave']) el.addEventListener(type, restart, on)
-    for (const type of ['focusin', 'focusout']) section.addEventListener(type, restart, on)
-    for (const type of ['visibilitychange', 'selectionchange']) document.addEventListener(type, restart, on)
     return () => {
-      clearTimeout(timer)
+      clearInterval(timer)
       observer.disconnect()
-      stop.abort()
     }
-  }, [more, mode, shown, turn])
+  }, [more, shown, next])
 
   // The button that was pressed is gone, so carry on from the first new quote.
   useEffect(() => {
@@ -107,9 +88,6 @@ export function Testimonials() {
         <div className="quotes-more">
           <button type="button" onClick={() => setAll(true)}>
             Show all {quotes.length} testimonials
-          </button>
-          <button type="button" className="quotes-stop" ref={toggle} onClick={() => setMode(mode === 'stopped' ? 'restarted' : 'stopped')}>
-            {mode === 'stopped' ? 'Let these change again' : 'Stop these from changing'}
           </button>
         </div>
       )}

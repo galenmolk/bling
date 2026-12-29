@@ -212,7 +212,6 @@ a:hover { text-decoration-thickness: 3px; }
 .quotes-more { display: flex; flex-wrap: wrap; gap: 0 2rem; margin-top: 1.25rem; }
 .quotes-more button { min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--lamp); font: 600 1rem / 1.35 var(--body); text-align: left; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; cursor: pointer; }
 .quotes-more button:hover { text-decoration-thickness: 3px; }
-.quotes-more .quotes-stop { display: none; }
 @media (scripting: none) { .quotes-more { display: none; } }
 
 /* Report */
@@ -279,7 +278,6 @@ a:hover { text-decoration-thickness: 3px; }
 /* Quotes that take turns share one grid cell, which is always as tall as the longest of them, so the page never moves.
    The old one fades out completely before the new one starts. Same condition as CAN_ROTATE in Testimonials.tsx. */
 @media (min-width: 60rem) and (prefers-reduced-motion: no-preference) {
-  .quotes-more .quotes-stop { display: block; }
   .quotes-in:not(.one, .all) figure { grid-row: 1; transition: visibility 0s 1s; }
   .quotes-in:not(.one, .all) figure:nth-child(3n + 1) { grid-row: 1 / 3; }
   .quotes-in:not(.one, .all) figure:nth-child(3n) { grid-row: 2; }
