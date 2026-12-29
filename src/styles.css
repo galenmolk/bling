@@ -181,6 +181,7 @@ a:hover { text-decoration-thickness: 3px; }
 .programs li { border-top: 1px solid var(--rule); }
 .programs li { padding-block: 0.7rem; }
 .programs li:last-child { border-bottom: 1px solid var(--rule); }
+.programs-more { margin-top: 0.5rem; }
 #process h2 + p { margin-top: 0.9rem; }
 .needs { margin: 0.35rem 0 1.4rem; padding-left: 1.2em; }
 .needs li { padding-block: 0.15rem; }

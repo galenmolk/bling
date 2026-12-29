@@ -51,6 +51,7 @@ export const site = {
     url: 'https://mcfunding.com/',
     nmls: '303203',
     nmlsUrl: 'https://www.nmlsconsumeraccess.org/',
+    productsUrl: 'https://mcfunding.com/products/',
     approvalUrl: 'https://mcfunding.com/become-a-broker/',
     correspondentUrl: 'https://mcfunding.com/become-a-correspondent/',
     portalUrl: 'https://mgenius.mcfunding.com',

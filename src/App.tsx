@@ -91,6 +91,9 @@ export function App() {
                 </li>
               ))}
             </ul>
+            <ExternalLink className="link programs-more" href={employer.productsUrl}>
+              See {employer.shortName}’s products page
+            </ExternalLink>
           </div>
           <div className="work-form" id="send">
             <ContactForm />
