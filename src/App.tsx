@@ -97,8 +97,13 @@ export function App() {
                 Every day I go through the rate sheet, highlight it by hand, and email it out with a short note
                 on the bond market.
               </p>
+              <ReportSignup />
             </div>
-            <ReportSignup />
+            {site.reportPicture ? (
+              <img src={site.reportPicture} alt="A past issue of Rob’s daily report" width="800" height="600" loading="lazy" />
+            ) : (
+              !site.live && <div className="placeholder">Picture of a past daily report</div>
+            )}
           </div>
         </section>
 

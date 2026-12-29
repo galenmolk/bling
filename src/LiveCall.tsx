@@ -13,7 +13,7 @@ export function LiveCall() {
       <div className="wrap live-in">
         <div className="live-pictures">
           {pictures.map((p) => <img key={p.src} src={p.src} alt={p.alt} width="960" height="540" loading="lazy" />)}
-          {pictures.length === 0 && !site.live && <div className="live-placeholder">Picture of Rob on a call</div>}
+          {pictures.length === 0 && !site.live && <div className="placeholder">Picture of Rob on a call</div>}
         </div>
         <div>
           <h2>Talk to me live on video</h2>

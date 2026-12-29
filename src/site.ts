@@ -21,6 +21,12 @@ export const site = {
   /** Mailchimp form "action" URL. Empty = the signup opens a pre-written email to Rob. */
   mailchimpAction: '',
 
+  /**
+   * Picture of a past daily report, e.g. 'report.jpg' in /public. Hide rates and pricing before publishing it.
+   * Empty = placeholder in preview, no picture once the site is live.
+   */
+  reportPicture: '',
+
   /** Rob's video room. */
   liveCall: {
     /** Room link. Empty = inactive button in preview, and no section at all once the site is live. */
