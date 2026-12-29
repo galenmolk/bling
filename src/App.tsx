@@ -4,7 +4,7 @@ import { LinkedInIcon } from './LinkedInIcon'
 import { LiveCall } from './LiveCall'
 import { ReportSignup } from './ReportSignup'
 import { site } from './site'
-import { statusText, useStatus } from './useStatus'
+import { useStatus } from './useStatus'
 
 const { employer, phone } = site
 const showPhoto = !site.live || !!site.photo
@@ -40,39 +40,37 @@ export function App() {
               <span className="h1-name">Rob Anrud<span className="sr">, </span></span>
               <span className="h1-role">wholesale mortgage account executive</span>
             </h1>
-            {(showPhoto || showLive) && (
+            {showPhoto && (
               <div className="hero-photo">
-                {showPhoto && (site.photo ? (
+                {site.photo ? (
                   <img className="portrait" src={site.photo} alt="Rob Anrud" width="800" height="800" fetchPriority="high" />
                 ) : (
                   <div className="portrait placeholder">Photo of Rob</div>
-                ))}
-                {showLive && (
-                  <a className="video" href="#live">
-                    <strong>{status?.state === 'live' ? 'Join me on video now' : 'Talk to me on video'}</strong>
-                    {/* Always one line, so nothing moves when the status arrives. */}
-                    <span>{statusText(status) || 'No account or login needed'}</span>
-                  </a>
                 )}
                 {site.photo && site.photoIsPlaceholder && !site.live && <p>Placeholder</p>}
               </div>
             )}
-            <p className="lede">
-              I work with mortgage brokers and loan officers at {employer.name}. I’ve been in mortgages since
-              1986, including 18 years as a loan officer.
-            </p>
-            <div className="hero-call">
+            <div className="hero-body">
+              <p className="lede">
+                I work with mortgage brokers and loan officers at {employer.name}. I’ve been in mortgages since
+                1986, including 18 years as a loan officer.
+              </p>
               <a className="phone" href={`tel:${phone.tel}`}>{phone.display}</a>
-            </div>
-            <div className="hero-links">
-              <a className="link" href="#send">Send me a scenario</a>
-              <a className="link" href={`mailto:${site.email}`}>{site.email}</a>
-            </div>
-            <div className="hero-links hero-profiles">
-              <ExternalLink className="link" href={site.linkedin}><LinkedInIcon />LinkedIn</ExternalLink>
-              <ExternalLink className="link" href={employer.url}>
-                {employer.logo ? <img src={employer.logo} alt={employer.name} height="28" /> : employer.name}
-              </ExternalLink>
+              <div className="actions">
+                {showLive && (
+                  <a className="button" href="#live">
+                    {status?.state === 'live' ? 'Join me on video now' : 'Talk to me on video'}
+                  </a>
+                )}
+                <a className="button" href="#send">Send me a scenario</a>
+              </div>
+              <div className="hero-links">
+                <a className="link" href={`mailto:${site.email}`}>{site.email}</a>
+                <ExternalLink className="link" href={site.linkedin}><LinkedInIcon />LinkedIn</ExternalLink>
+                <ExternalLink className="link" href={employer.url}>
+                  {employer.logo ? <img src={employer.logo} alt={employer.name} height="28" /> : employer.name}
+                </ExternalLink>
+              </div>
             </div>
           </div>
         </section>
