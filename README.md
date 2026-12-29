@@ -21,9 +21,8 @@ Every push to `main` deploys through `.github/workflows/deploy.yml`. In the repo
 
 - [ ] Rob approves the wording
 - [ ] Employer compliance approves the site in writing
-- [ ] Rob's NMLS ID added, if he has one
 - [ ] Photo added
-- [ ] Mailchimp form URL added, and its emails carry a postal address and an unsubscribe link
+- [ ] Rob's daily emails carry a postal address and an unsubscribe link
 - [ ] Domain points at GitHub Pages, and is set under Settings > Pages > Custom domain
 - [ ] `live: true` in `src/site.ts` (turns on search indexing, the sitemap and the robanrud.com address)
 - [ ] LinkedIn profile links to the site

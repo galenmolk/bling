@@ -1,31 +1,25 @@
-import { useState } from 'react'
-import { mailto } from './mail'
-import { MailFallback } from './MailFallback'
 import { site } from './site'
 
-const request = {
-  subject: 'Add me to the daily report',
-  body: 'Hi Rob,\n\nPlease add me to your daily report.\n\nName:\nCompany:\n',
-}
-
+/**
+ * Adds an email to Rob's Mailchimp list. Mailchimp's own page asks for every field Rob keeps on a contact, so we ask
+ * for the email only and post it straight to the list. Mailchimp shows the result in a new tab.
+ */
 export function ReportSignup() {
-  const [asked, setAsked] = useState(false)
-  if (!site.mailchimpAction) {
-    return (
-      <div className="signup" aria-live="polite">
-        <a className="button" href={mailto(request)} onClick={() => setAsked(true)}>Get the daily report</a>
-        {asked && <MailFallback message={request} />}
-      </div>
-    )
-  }
+  const { action, u, id } = site.report.mailchimp
   return (
-    <form className="signup" action={site.mailchimpAction} method="post" target="_blank">
-      <label htmlFor="report-email">Work email</label>
-      <div className="signup-row">
-        <input id="report-email" name="EMAIL" type="email" autoComplete="email" required />
-        <button className="button" type="submit">Get the daily report</button>
+    <form className="signup" action={action} method="post" target="_blank" rel="noopener">
+      <input type="hidden" name="u" value={u} />
+      <input type="hidden" name="id" value={id} />
+      {/* Mailchimp's trap for bots: people never see it, and it must stay empty. */}
+      <div className="sr" aria-hidden="true">
+        <input type="text" name={`b_${u}_${id}`} tabIndex={-1} defaultValue="" autoComplete="off" />
       </div>
-      <p>You can unsubscribe from any issue.</p>
+      <label htmlFor="report-email">Email</label>
+      <div className="signup-row">
+        <input id="report-email" name="MERGE0" type="email" autoComplete="email" required />
+        <button className="button" type="submit">Get the daily update</button>
+      </div>
+      <p>You can unsubscribe at any time.</p>
     </form>
   )
 }

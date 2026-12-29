@@ -141,7 +141,6 @@ a:hover { text-decoration-thickness: 3px; }
 .fallback p { margin: 0; }
 .fallback-ways { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
 .fallback-ways > * { position: relative; display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
-.report .fallback { margin-top: 1rem; }
 
 /* Live video */
 .live { background: var(--pale); padding-block: var(--gap); }

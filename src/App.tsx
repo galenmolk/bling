@@ -25,7 +25,7 @@ export function App() {
             {showLive && <a href="#live">Live video</a>}
             <a href="#programs">Loan programs</a>
             <a href="#process">Broker approval</a>
-            <a href="#report">Daily report</a>
+            <a href="#report">Daily update</a>
             <a href="#about">About</a>
           </nav>
           <a className="bar-call" href={`tel:${phone.tel}`} aria-label={`Call Rob at ${phone.display}`}>
@@ -115,17 +115,17 @@ export function App() {
         <section className="report" id="report">
           <div className="wrap report-in">
             <div>
-              <h2>My daily report</h2>
+              <h2>{site.report.name}</h2>
               <p>
                 Every day I go through the rate sheet, highlight it by hand, and email it out with a short note
                 on the bond market.
               </p>
               <ReportSignup />
             </div>
-            {site.reportPicture ? (
-              <img src={site.reportPicture} alt="A past issue of Rob’s daily report" width="800" height="600" loading="lazy" />
+            {site.report.picture ? (
+              <img src={site.report.picture} alt="A past issue of the daily update" width="800" height="600" loading="lazy" />
             ) : (
-              !site.live && <div className="placeholder">Picture of a past daily report</div>
+              !site.live && <div className="placeholder">Picture of a past daily update</div>
             )}
           </div>
         </section>
@@ -160,7 +160,6 @@ export function App() {
           <div>
             <p className="foot-name">{site.name}</p>
             <p>{site.title}</p>
-            {site.nmlsId && <p>NMLS ID {site.nmlsId}</p>}
             <ul>
               <li><a href={`tel:${phone.tel}`}>{phone.display}</a></li>
               <li><EmailLink /></li>

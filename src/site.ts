@@ -18,16 +18,21 @@ export const site = {
   photo: './rob.jpg',
   /** true while we use his LinkedIn photo. Adds a note under it in preview; set to false with the real photo. */
   photoIsPlaceholder: true,
-  /** Rob's individual NMLS ID, if he has one. Empty = not shown. */
-  nmlsId: '',
-  /** Mailchimp form "action" URL. Empty = the signup opens a pre-written email to Rob. */
-  mailchimpAction: '',
-
-  /**
-   * Picture of a past daily report, e.g. 'report.jpg' in /public. Hide rates and pricing before publishing it.
-   * Empty = placeholder in preview, no picture once the site is live.
-   */
-  reportPicture: '',
+  /** Rob's daily email. */
+  report: {
+    name: 'Rob’s Daily Rate & Product Update',
+    /** Taken from his signup page, https://eepurl.com/hL5JJD. These IDs are public. */
+    mailchimp: {
+      action: 'https://mcfunding.us5.list-manage.com/subscribe/post',
+      u: '8a3a204d29df3973841641da1',
+      id: 'f89fb590ed',
+    },
+    /**
+     * Picture of a past issue, e.g. './report.jpg' in /public. Hide rates and pricing before publishing it.
+     * Empty = placeholder in preview, no picture once the site is live.
+     */
+    picture: '',
+  },
 
   /** Rob's video room. */
   liveCall: {
