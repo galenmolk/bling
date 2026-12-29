@@ -4,7 +4,7 @@ A small Cloudflare Worker that stores whether Rob is in his video room.
 
 - `/status` is public. The website reads it.
 - `/` is Rob's private page. It needs the `STATUS_PASSCODE` secret (at least 12 characters).
-- "Live" switches off after 2 hours. "Back in" switches to "not in" 10 minutes after the time given.
+- "Live" switches off after 4 hours, and "Add 1 hour" extends it. "Back in" switches to "not in" 10 minutes after the time given.
 
 ## Set up in a Cloudflare account
 

@@ -42,8 +42,11 @@ export function useStatus(): Status | null {
   return status
 }
 
-const clock = (t: number) =>
-  new Date(t).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })
+const clock = (t: number) => {
+  const at = new Date(t)
+  const time = at.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' })
+  return at.toDateString() === new Date().toDateString() ? time : `${time} tomorrow`
+}
 
 /** Where Rob is, in his words. Used in the hero and the video section so the two never disagree. */
 export function statusText(status: Status | null) {

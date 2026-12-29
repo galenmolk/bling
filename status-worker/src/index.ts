@@ -16,7 +16,10 @@ export type Status = { state: 'live' | 'back' | 'off'; until?: number }
 
 const MINUTE = 60_000
 /** "Live" turns itself off after this, in case Rob forgets. */
-const LIVE_FOR = 120 * MINUTE
+const LIVE_FOR = 4 * 60 * MINUTE
+/** "Add 1 hour" can't push it further ahead than this. */
+const LIVE_MAX = 12 * 60 * MINUTE
+const DAY = 24 * 60 * MINUTE
 /** "Back at 2:30" stays up this long past 2:30 before it becomes "off". */
 const BACK_GRACE = 10 * MINUTE
 const COOKIE_DAYS = 180
@@ -124,10 +127,20 @@ export default {
 
       if (url.pathname === '/set') {
         if (!(await signedIn(req, key))) return home()
-        const to = String((await req.formData()).get('to'))
+        const form = await req.formData()
+        const to = String(form.get('to'))
         const now = Date.now()
         if (to === 'live') await store.write({ state: 'live', until: now + LIVE_FOR })
-        else if (to === 'off') await store.write({ state: 'off' })
+        else if (to === 'more') {
+          const s = await store.read()
+          if (s.state === 'live' && s.until)
+            await store.write({ state: 'live', until: Math.min(s.until + 60 * MINUTE, now + LIVE_MAX) })
+        } else if (to === 'at') {
+          // The page sends the exact moment, worked out on Rob's own device, so time zones can't trip it up.
+          const at = Number(form.get('at'))
+          if (!(at > now && at <= now + DAY)) return new Response('Pick a time in the next 24 hours.', { status: 400 })
+          await store.write({ state: 'back', until: at })
+        } else if (to === 'off') await store.write({ state: 'off' })
         else if (['15', '30', '60'].includes(to)) await store.write({ state: 'back', until: now + Number(to) * MINUTE })
         else return new Response('Bad request', { status: 400 })
         return home()
