@@ -1,32 +1,59 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { copy } from './mail'
 import { site } from './site'
 
-/** Opens the visitor's email app and also copies the address, for people who have no email app set up. */
-export function EmailLink({ className }: { className?: string }) {
-  const [copied, setCopied] = useState(false)
+/** How long to wait for an email app or tab to take over before deciding that nothing opened. */
+const OPEN_WAIT = 800
+const NOTE_FOR = 3000
 
-  useEffect(() => {
-    if (!copied) return
-    const t = setTimeout(() => setCopied(false), 2500)
-    return () => clearTimeout(t)
-  }, [copied])
+/**
+ * Opens the visitor's email. If nothing opens (no email app set up), copies the address and says so in its place.
+ * When email does open, the clipboard is left alone: nobody wants it overwritten for no reason.
+ */
+export function EmailLink({ className = '' }: { className?: string }) {
+  const [copied, setCopied] = useState(false)
+  const stop = useRef<() => void>(undefined)
+
+  useEffect(() => () => stop.current?.(), [])
+
+  function onClick() {
+    stop.current?.()
+    let left = false
+    const onLeave = () => {
+      left = true
+    }
+    window.addEventListener('blur', onLeave)
+    document.addEventListener('visibilitychange', onLeave)
+    let timer = setTimeout(async () => {
+      cleanUp()
+      if (left || !(await copy(site.email))) return
+      setCopied(true)
+      timer = setTimeout(() => setCopied(false), NOTE_FOR)
+    }, OPEN_WAIT)
+    const cleanUp = () => {
+      window.removeEventListener('blur', onLeave)
+      document.removeEventListener('visibilitychange', onLeave)
+    }
+    stop.current = () => {
+      cleanUp()
+      clearTimeout(timer)
+    }
+  }
 
   return (
-    <>
-      <a
-        className={className}
-        href={`mailto:${site.email}`}
-        aria-label={site.email}
-        onClick={async () => setCopied(await copy(site.email))}
-      >
-        {/* Both are always laid out, so the swap never moves anything around it. */}
-        <span className="swap email-swap">
-          <span hidden={copied}>{site.email}</span>
-          <span hidden={!copied}>Address copied</span>
-        </span>
+    <span className="email">
+      <a className={className} href={`mailto:${site.email}`} data-away={copied || undefined} onClick={onClick}>
+        {site.email}
       </a>
+      {copied && (
+        <span className="email-note" aria-hidden="true">
+          <svg viewBox="0 0 16 16" width="16" height="16">
+            <path d="M2.5 8.5 6.200 12 13.500 4.500" fill="none" stroke="currentColor" strokeWidth="2.200" />
+          </svg>
+          Address copied
+        </span>
+      )}
       <span className="sr" role="status">{copied && 'Address copied'}</span>
-    </>
+    </span>
   )
 }
