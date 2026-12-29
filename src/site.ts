@@ -14,7 +14,7 @@ export const site = {
   email: 'robanrud@live.com',
   linkedin: 'https://www.linkedin.com/in/rob-anrud-17a37b6/',
 
-  /** Put a photo in /public and name it here, e.g. 'rob.jpg'. Empty = section lays out without one. */
+  /** Square photo of Rob in /public, at least 1200 x 1200, e.g. 'rob.jpg'. Empty = placeholder in preview only. */
   photo: '',
   /** Rob's individual NMLS ID, if he has one. Empty = not shown. */
   nmlsId: '',

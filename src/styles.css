@@ -74,16 +74,19 @@ a:hover { text-decoration-thickness: 3px; }
 .link { display: inline-flex; align-items: center; min-height: 2.75rem; font-weight: 600; color: var(--lamp); }
 
 /* Hero */
+.hero-in { row-gap: 1.5rem; }
+.hero-body .lede { margin-top: 0; }
 .hero { padding-block: clamp(2rem, 1.25rem + 3.2vw, 4.5rem); }
 .h1-name { display: block; white-space: nowrap; font-size: clamp(3rem, 1.9rem + 4.6vw, 5.75rem); line-height: 0.98; letter-spacing: -0.035em; color: var(--lamp); }
 .h1-role { display: block; margin-top: 0.6em; font-size: clamp(1.5rem, 1.25rem + 1.1vw, 2.25rem); line-height: 1.18; letter-spacing: -0.012em; font-weight: 600; }
 .h1-role::first-letter { text-transform: uppercase; }
 .lede { margin-top: 1.25rem; max-width: 34em; }
-.contact { display: flex; flex-wrap: wrap; align-items: end; gap: 1.25rem 1.75rem; margin-top: clamp(1.5rem, 1rem + 1.5vw, 2.25rem); }
-.contact img { display: block; width: clamp(6.5rem, 14vw, 11.5rem); height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 3px; }
-.contact p { margin-top: 0.6rem; }
-.contact p + p { margin-top: 0; }
-.profiles { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1rem; }
+.hero-photo > * { display: grid; width: 100%; height: auto; aspect-ratio: 6 / 5; object-fit: cover; object-position: 50% 25%; border-radius: 4px; }
+.contact { margin-top: clamp(1.25rem, 1rem + 1vw, 1.75rem); }
+.contact p { margin-top: 0.5rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 0.9rem; }
+.actions .button { padding-inline: clamp(0.8rem, 2.5vw, 1.25rem); }
+
 .profiles a {
   display: inline-flex; align-items: center; min-height: 3rem; padding: 0.4rem clamp(0.8rem, 2.5vw, 1.1rem);
   border: 1px solid var(--lamp); border-radius: 3px; color: var(--lamp); font-weight: 600; text-decoration: none;
@@ -104,8 +107,6 @@ a:hover { text-decoration-thickness: 3px; }
   text-decoration: none;
   white-space: nowrap;
 }
-.contact:has(img) { gap: 1.25rem clamp(0.9rem, 2vw, 1.75rem); }
-.contact img + div .phone { margin-left: 0; padding-block: 0.21em; font-size: clamp(1.75rem, 1.15rem + 1.8vw, 2.625rem); }
 .phone:hover { background: var(--marker-deep); }
 /* clip-path cuts off an outline, so show focus inside */
 .phone:focus-visible { outline-offset: -5px; box-shadow: none; }
@@ -185,6 +186,7 @@ h2 + .step { margin-top: 1.1rem; }
 .foot-legal { max-width: 80ch; padding-top: 1.5rem; }
 
 @media (min-width: 40rem) {
+  .hero-photo > * { aspect-ratio: 16 / 9; }
   .bar-call-long { display: inline; }
   .bar-call-short { display: none; }
 }
@@ -200,6 +202,13 @@ h2 + .step { margin-top: 1.1rem; }
   /* career reads as a table: year and company left of the centre line, role right of it */
   .career li { grid-template-columns: 5rem minmax(0, calc(50% - 5rem - var(--gutter) / 2)) minmax(0, 1fr); }
   .career li > span:last-child { display: contents; }
+  .hero-in { grid-template-rows: auto 1fr; }
+  .hero-photo { grid-column: 2; grid-row: 1 / 3; }
+  .hero-photo > * { aspect-ratio: 1; }
+  .hero-body { grid-column: 1; }
+  .work { grid-template-rows: auto 1fr; }
+  .work-form { grid-column: 2; grid-row: 1 / 3; }
+  #process { grid-column: 1; }
   .foot-legal { grid-column: 1 / -1; }
   .career-what { padding-left: var(--gutter); }
 }

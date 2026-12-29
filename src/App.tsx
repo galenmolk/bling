@@ -6,6 +6,7 @@ import { ReportSignup } from './ReportSignup'
 import { site } from './site'
 
 const { employer, phone } = site
+const showPhoto = !site.live || !!site.photo
 const showLive = !site.live || !!site.liveCall.url
 
 export function App() {
@@ -32,39 +33,47 @@ export function App() {
 
       <main id="main">
         <section className="hero" id="top">
-          <div className="wrap hero-in">
-            <div>
-              <h1>
-                <span className="h1-name">Rob Anrud<span className="sr">, </span></span>
-                <span className="h1-role">wholesale mortgage account executive</span>
-              </h1>
+          <div className={`wrap hero-in${showPhoto ? ' has-photo' : ''}`}>
+            <h1>
+              <span className="h1-name">Rob Anrud<span className="sr">, </span></span>
+              <span className="h1-role">wholesale mortgage account executive</span>
+            </h1>
+            {showPhoto && (
+              <div className="hero-photo">
+                {site.photo ? (
+                  <img src={site.photo} alt="Rob Anrud" width="800" height="800" fetchPriority="high" />
+                ) : (
+                  <div className="placeholder">Photo of Rob</div>
+                )}
+              </div>
+            )}
+            <div className="hero-body">
               <p className="lede">
                 I work with mortgage brokers and loan officers at {employer.name}. I’ve been in mortgages since
                 1986, including 18 years as a loan officer.
               </p>
               <div className="contact">
-                {site.photo && <img src={site.photo} alt="Rob Anrud" width="480" height="600" />}
-                <div>
-                  <a className="phone" href={`tel:${phone.tel}`}>{phone.display}</a>
-                  <p><a className="link" href={`mailto:${site.email}`}>{site.email}</a></p>
-                  {showLive && <p><a className="link" href="#live">Talk to me live on video</a></p>}
-                </div>
+                <a className="phone" href={`tel:${phone.tel}`}>{phone.display}</a>
+                <p><a className="link" href={`mailto:${site.email}`}>{site.email}</a></p>
               </div>
-              <div className="profiles">
+              <div className="actions">
+                <a className="button" href="#send">Send me a scenario</a>
+                {showLive && <a className="button" href="#live">Talk to me on video</a>}
+              </div>
+              <div className="actions profiles">
                 <ExternalLink href={site.linkedin}><LinkedInIcon />LinkedIn</ExternalLink>
                 <ExternalLink href={employer.url}>
                   {employer.logo ? <img src={employer.logo} alt={employer.name} height="28" /> : employer.name}
                 </ExternalLink>
               </div>
             </div>
-            <ContactForm />
           </div>
         </section>
 
         <LiveCall />
 
-        <section className="work wrap" id="programs">
-          <div>
+        <section className="work wrap">
+          <div id="programs">
             <h2>Loan programs</h2>
             <ul className="programs">
               {site.loanPrograms.map((l) => (
@@ -74,6 +83,9 @@ export function App() {
                 </li>
               ))}
             </ul>
+          </div>
+          <div className="work-form" id="send">
+            <ContactForm />
           </div>
           <div id="process">
             <h2>Working with {employer.shortName}</h2>
