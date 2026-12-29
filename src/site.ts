@@ -42,7 +42,7 @@ export const site = {
     nmlsUrl: 'https://www.nmlsconsumeraccess.org/',
     approvalUrl: 'https://mcfunding.com/become-a-broker/',
     portalUrl: 'https://mgenius.mcfunding.com',
-    address: '26637 Agoura Road, Ste. 100, Calabasas, CA 91302',
+    address: ['26637 Agoura Road, Ste. 100', 'Calabasas, CA 91302'],
   },
 
   /** No rates, LTVs, FICOs or payments here. Those trigger advertising disclosures and go stale. */

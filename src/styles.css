@@ -173,13 +173,12 @@ h2 + .step { margin-top: 1.1rem; }
 .career strong { display: block; text-wrap: balance; font-weight: 650; }
 
 /* Footer */
-.foot { background: var(--lamp-deep); color: #dbe7df; padding-block: 2.5rem; font-size: 1rem; }
-.foot p + p { margin-top: 0.85rem; }
-.foot p { max-width: 80ch; }
-.foot-contact { display: flex; flex-wrap: wrap; gap: 0.25rem 2rem; font-size: 1.25rem; font-weight: 600; color: #fff; }
-.foot-contact a { display: inline-flex; align-items: center; min-height: 2.75rem; }
-.foot p a:not(.foot-contact a) { padding-block: 0.8rem; }
-.foot-name { font-weight: 600; color: #fff; }
+.foot { background: var(--lamp-deep); color: #dbe7df; padding-block: clamp(2.5rem, 2rem + 2vw, 4rem); font-size: 1rem; }
+.foot-in { display: grid; gap: 2rem var(--gutter); }
+.foot-name { font: 650 1.25rem / 1.4 var(--display); color: #fff; }
+.foot ul { list-style: none; padding: 0; margin-top: 0.5rem; }
+.foot li a { display: inline-flex; align-items: center; min-height: 2.75rem; color: #fff; font-weight: 600; }
+.foot-legal { max-width: 80ch; padding-top: 1.5rem; }
 
 @media (min-width: 40rem) {
   .bar-call-long { display: inline; }
@@ -191,12 +190,13 @@ h2 + .step { margin-top: 1.1rem; }
 }
 @media (min-width: 60rem) {
   .bar nav { display: flex; }
-  .hero-in, .live-in, .work, .report-in, .about { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .hero-in, .live-in, .work, .report-in, .about, .foot-in { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .h1-name { font-size: clamp(4.4rem, 7.4vw, 5.75rem); }
   .bar nav { gap: 1.5rem; }
   /* career reads as a table: year and company left of the centre line, role right of it */
   .career li { grid-template-columns: 5rem minmax(0, calc(50% - 5rem - var(--gutter) / 2)) minmax(0, 1fr); }
   .career li > span:last-child { display: contents; }
+  .foot-legal { grid-column: 1 / -1; }
   .career-what { padding-left: var(--gutter); }
 }
 /* very large displays */

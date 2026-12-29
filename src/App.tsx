@@ -126,21 +126,27 @@ export function App() {
       </main>
 
       <footer className="foot">
-        <div className="wrap">
-          <p className="foot-contact">
-            <a href={`tel:${phone.tel}`}>{phone.display}</a>
-            <a href={`mailto:${site.email}`}>{site.email}</a>
-            <a href={site.linkedin}><LinkedInIcon />LinkedIn</a>
-          </p>
-          <p className="foot-name">
-            {site.name}, {site.title}
-            {site.nmlsId && <>, NMLS ID {site.nmlsId}</>}
-          </p>
-          <p>
-            {employer.legalName}, NMLS ID {employer.nmls}. {employer.address}.{' '}
-            <a href={employer.nmlsUrl}>Check NMLS Consumer Access</a>
-          </p>
-          <p>
+        <div className="wrap foot-in">
+          <div>
+            <p className="foot-name">{site.name}</p>
+            <p>{site.title}</p>
+            {site.nmlsId && <p>NMLS ID {site.nmlsId}</p>}
+            <ul>
+              <li><a href={`tel:${phone.tel}`}>{phone.display}</a></li>
+              <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
+              <li><a href={site.linkedin}><LinkedInIcon />LinkedIn</a></li>
+            </ul>
+          </div>
+          <div>
+            <p className="foot-name">{employer.legalName}</p>
+            <p>NMLS ID {employer.nmls}</p>
+            <p>{employer.address[0]}</p>
+            <p>{employer.address[1]}</p>
+            <ul>
+              <li><a href={employer.nmlsUrl}>NMLS Consumer Access</a></li>
+            </ul>
+          </div>
+          <p className="foot-legal">
             For licensed mortgage professionals only. Not intended for consumers, and not an offer to lend or a
             commitment to make a loan. Programs and guidelines can change without notice. This is Rob’s
             personal website. Equal Housing Lender.
