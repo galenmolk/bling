@@ -40,7 +40,7 @@ export function App() {
           <div className="wrap hero-in">
             <h1>
               <span className="h1-name">Rob Anrud<span className="sr">, </span></span>
-              <span className="h1-role">wholesale mortgage account executive</span>
+              <span className="h1-role">Wholesale Mortgage Account Executive</span>
             </h1>
             {showPhoto && (
               <div className="hero-photo">
