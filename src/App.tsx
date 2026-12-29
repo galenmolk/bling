@@ -108,8 +108,6 @@ export function App() {
           </div>
         </section>
 
-        <Testimonials />
-
         <section className="report" id="report">
           <div className="wrap report-in">
             <div>
@@ -127,6 +125,8 @@ export function App() {
             )}
           </div>
         </section>
+
+        <Testimonials />
 
         <section className="about wrap" id="about">
           <div>

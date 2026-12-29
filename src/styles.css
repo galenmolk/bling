@@ -174,8 +174,8 @@ a:hover { text-decoration-thickness: 3px; }
 .approved a { display: inline-block; padding-block: 0.6rem; font-weight: 600; color: var(--lamp); }
 
 /* Testimonials: one lead quote, up to two quieter ones beside it */
-.quotes { padding-bottom: var(--gap); }
-.quotes::before { content: ''; display: block; border-top: 1px solid var(--rule); margin-bottom: var(--gap); }
+.quotes { padding-top: var(--gap); }
+.quotes::after { content: ''; display: block; border-top: 1px solid var(--rule); margin-top: var(--gap); }
 .quotes-in { display: grid; gap: 2rem var(--gutter); margin-top: 1.5rem; }
 .quotes figure { margin: 0; }
 .quotes blockquote { margin: 0; }
