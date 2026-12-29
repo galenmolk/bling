@@ -21,10 +21,22 @@ export const site = {
   /** Mailchimp form "action" URL. Empty = the signup opens a pre-written email to Rob. */
   mailchimpAction: '',
 
+  /** Rob's video room. */
+  liveCall: {
+    /** Room link. Empty = inactive button in preview, and no section at all once the site is live. */
+    url: '',
+    /** When he's usually there, to finish "I'm usually in the room ...", e.g. 'weekdays from 10 to noon Eastern'. */
+    hours: '',
+    /** One picture (Rob on a call) or two (Rob and a client, side by side). Get the client's permission first. */
+    pictures: <{ src: string; alt: string }[]>[],
+  },
+
   employer: {
     name: 'Mega Capital Funding',
     legalName: 'Mega Capital Funding, Inc.',
     shortName: 'Mega',
+    /** Logo file in /public, e.g. 'mega.svg'. Needs the company's written OK. Empty = name only. */
+    logo: '',
     url: 'https://mcfunding.com/',
     nmls: '303203',
     nmlsUrl: 'https://www.nmlsconsumeraccess.org/',

@@ -1,8 +1,11 @@
 import { ContactForm } from './ContactForm'
+import { LinkedInIcon } from './LinkedInIcon'
+import { LiveCall } from './LiveCall'
 import { ReportSignup } from './ReportSignup'
 import { site } from './site'
 
 const { employer, phone } = site
+const showLive = !site.live || !!site.liveCall.url
 
 export function App() {
   return (
@@ -13,6 +16,7 @@ export function App() {
         <div className="wrap bar-in">
           <a className="bar-name" href="#top">{site.name}</a>
           <nav aria-label="Main">
+            {showLive && <a href="#live">Live video</a>}
             <a href="#programs">Loan programs</a>
             <a href="#process">Broker approval</a>
             <a href="#report">Daily report</a>
@@ -42,12 +46,21 @@ export function App() {
                 <div>
                   <a className="phone" href={`tel:${phone.tel}`}>{phone.display}</a>
                   <p><a className="link" href={`mailto:${site.email}`}>{site.email}</a></p>
+                  {showLive && <p><a className="link" href="#live">Talk to me live on video</a></p>}
                 </div>
+              </div>
+              <div className="profiles">
+                <a href={site.linkedin}><LinkedInIcon />LinkedIn</a>
+                <a href={employer.url}>
+                  {employer.logo ? <img src={employer.logo} alt={employer.name} height="28" /> : employer.name}
+                </a>
               </div>
             </div>
             <ContactForm />
           </div>
         </section>
+
+        <LiveCall />
 
         <section className="work wrap" id="programs">
           <div>
@@ -98,10 +111,6 @@ export function App() {
             </p>
             <p>I live in Athens, Georgia.</p>
           </div>
-          <div className="about-links">
-            <p><a className="link" href={site.linkedin}>Rob Anrud on LinkedIn</a></p>
-            <p><a className="link" href={employer.url}>{employer.name}</a></p>
-          </div>
           <ol className="career" aria-label="Career, newest first">
             {site.career.map((c) => (
               <li key={c.year}>
@@ -121,6 +130,7 @@ export function App() {
           <p className="foot-contact">
             <a href={`tel:${phone.tel}`}>{phone.display}</a>
             <a href={`mailto:${site.email}`}>{site.email}</a>
+            <a href={site.linkedin}><LinkedInIcon />LinkedIn</a>
           </p>
           <p className="foot-name">
             {site.name}, {site.title}
