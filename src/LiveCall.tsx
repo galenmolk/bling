@@ -18,7 +18,8 @@ export function LiveCall() {
         <div>
           <h2>Talk to me live on video</h2>
           <p>
-            Working on a tough file? Join my video room, share your screen, and we’ll go through it together.
+            Working on a tough file? Join my video room and we’ll go through it together. If you’re on a computer,
+            you can share your screen.
           </p>
           <p>
             Bring a scenario you want to structure before you submit, a condition you’re trying to clear, or a
