@@ -6,6 +6,7 @@ import { page } from './page'
  *   GET  /status  public: { state: 'live' | 'back' | 'off', until?: ms }
  *   GET  /        Rob's private page (passcode, then a cookie)
  *   POST /login, /set, /logout
+ * Files in public/ (app manifest and icons) are served by Cloudflare before this code runs.
  */
 interface Env {
   STORE: DurableObjectNamespace<StatusStore>
@@ -27,11 +28,13 @@ const COOKIE_DAYS = 180
 const MAX_TRIES = 10
 const TRY_WINDOW = 15 * MINUTE
 
+/** When a status stops being true by itself. */
+const ends = (s: Status) => (s.until ?? 0) + (s.state === 'back' ? BACK_GRACE : 0)
+
 export class StatusStore extends DurableObject<Env> {
   async read(): Promise<Status> {
     const s = (await this.ctx.storage.get<Status>('status')) ?? { state: 'off' }
-    const end = (s.until ?? 0) + (s.state === 'back' ? BACK_GRACE : 0)
-    return s.state !== 'off' && Date.now() < end ? s : { state: 'off' }
+    return s.state !== 'off' && Date.now() < ends(s) ? s : { state: 'off' }
   }
   async write(s: Status) {
     await this.ctx.storage.put('status', s)
@@ -83,7 +86,7 @@ const html = (body: string, status = 200) =>
       'X-Robots-Tag': 'noindex',
       'Referrer-Policy': 'same-origin',
       'Content-Security-Policy':
-        "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+        "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; manifest-src 'self'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
     },
   })
 
@@ -105,10 +108,13 @@ export default {
     if (key.length < 12) return html(page({ view: 'setup' }), 503)
 
     if (url.pathname === '/' && req.method === 'GET') {
-      return (await signedIn(req, key))
-        ? html(page({ view: 'controls', status: await store.read(), room: env.ROOM_URL }))
-        : html(page({ view: 'login' }))
+      if (!(await signedIn(req, key))) return html(page({ view: 'login' }))
+      const status = await store.read()
+      return html(page({ view: 'controls', status, end: ends(status), room: env.ROOM_URL }))
     }
+
+    // Reopening the address a form posted to: back to the page. The installed app has no address bar to fix it with.
+    if (req.method === 'GET' && ['/login', '/set', '/logout'].includes(url.pathname)) return home()
 
     if (req.method === 'POST') {
       // Only this page's own forms may post.

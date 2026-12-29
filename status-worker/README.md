@@ -6,6 +6,16 @@ A small Cloudflare Worker that stores whether Rob is in his video room.
 - `/` is Rob's private page. It needs the `STATUS_PASSCODE` secret (at least 12 characters).
 - "Live" switches off after 4 hours, and "Add 1 hour" extends it. "Back in" switches to "not in" 10 minutes after the time given.
 
+## The app
+
+Rob installs the page from Chrome or Edge as "Live Status", on his phone and laptop. It's the same page in its own window.
+
+- `public/` holds the app manifest and icons. Cloudflare serves it, without a passcode, and `wrangler deploy` uploads it.
+- To change the icon, edit `icon.svg` and `icon-maskable.svg` (keep the shape in the middle 80%), then re-export the PNGs and `favicon.ico`.
+- `src/client.ts` re-reads the status whenever the app comes to the front and once a minute. It never shows a status the server hasn't confirmed.
+- There's no service worker on purpose. Browsers don't need one to install the app, and a cached status could be wrong.
+- Don't change `id` in the manifest. An installed app is tied to this Worker's address: if that changes, Rob has to install it again.
+
 ## Set up in a Cloudflare account
 
 1. Workers & Pages > Create application > GitHub, and pick this repo.

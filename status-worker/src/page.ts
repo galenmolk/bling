@@ -1,9 +1,10 @@
+import { client } from './client'
 import type { Status } from './index'
 
 type View =
   | { view: 'setup' }
   | { view: 'login'; error?: string }
-  | { view: 'controls'; status: Status; room?: string }
+  | { view: 'controls'; status: Status; /** When the status stops being true by itself. 0 = it doesn't. */ end: number; room?: string }
 
 const button = (to: string, label: string, kind = '') =>
   `<button name="to" value="${to}" class="${kind}">${label}</button>`
@@ -14,6 +15,7 @@ function body(v: View) {
 
   if (v.view === 'login')
     return `<h1>Rob’s live status</h1>
+${v.error ? '' : '<p>You’re signed out on this device. Sign in to see and change your status.</p>'}
 <form method="post" action="/login">
   <label for="p">Passcode</label>
   <input id="p" name="passcode" type="password" autocomplete="current-password" required autofocus>
@@ -30,8 +32,9 @@ function body(v: View) {
     off: 'Your site says you’re not on video right now.',
   }[state]
   return `<h1>Rob’s live status</h1>
-<p class="now ${state}" role="status">${now}</p>
+<p class="now ${state}" role="status" tabindex="-1">${now}</p>
 ${v.room?.startsWith('https://') ? `<p class="room"><a href="${v.room.replace(/["&<>]/g, '')}" target="_blank" rel="noopener">Open my video room</a></p>` : ''}
+<div id="now-forms">
 <form method="post" action="/set">
   ${live ? button('more', 'Add 1 hour') : button('live', 'I’m live', 'live')}
 </form>
@@ -40,36 +43,34 @@ ${v.room?.startsWith('https://') ? `<p class="room"><a href="${v.room.replace(/[
     ${button('15', '15 min')}${button('30', '30 min')}${button('60', '1 hour')}
   </fieldset>
 </form>
+</div>
 <form method="post" action="/set" id="at-form">
   <label for="t">Back at a set time</label>
   <div class="row"><input id="t" type="time" required><input type="hidden" name="at">${button('at', 'Set')}</div>
 </form>
 <form method="post" action="/set">${button('off', 'Not in')}</form>
-<form method="post" action="/logout"><button class="plain">Sign out on this device</button></form>
-<script>
-var day=function(d){var n=new Date();return d.toDateString()===n.toDateString()?'':' tomorrow'};
-document.querySelectorAll('time').forEach(function(t){var d=new Date(+t.dataset.t);t.textContent=d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+day(d)});
-var f=document.getElementById('at-form'),t=document.getElementById('t');
-f.addEventListener('submit',function(){
-  var p=t.value.split(':'),d=new Date();d.setHours(+p[0],+p[1],0,0);
-  if(d<=new Date())d.setDate(d.getDate()+1);
-  f.elements.at.value=d.getTime();
-});
-document.addEventListener('visibilitychange',function(){if(!document.hidden)location.reload()});
-${until ? `setTimeout(function(){location.reload()},Math.max(${until}-Date.now(),0)+${state === 'back' ? 601000 : 1000});` : ''}
-</script>`
+<div id="install" hidden>
+  <p>Open this page from its own icon on this phone or computer.</p>
+  <button type="button">Install as an app</button>
+</div>
+<form method="post" action="/logout"><button class="plain">Sign out on this device</button></form>`
 }
 
 export const page = (v: View) => `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0c3a2b">
-<meta name="apple-mobile-web-app-title" content="Rob status">
+<meta name="apple-mobile-web-app-title" content="Live Status">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>Rob’s live status</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font:400 1.125rem/1.5 system-ui,sans-serif;color:#17231e;background:#fff}
-main{max-width:26rem;margin:auto;padding:1.5rem 1.25rem 3rem}
+main{max-width:26rem;margin:auto;padding:max(1.5rem,env(safe-area-inset-top)) max(1.25rem,env(safe-area-inset-right)) calc(3rem + env(safe-area-inset-bottom)) max(1.25rem,env(safe-area-inset-left))}
+[hidden]{display:none!important}
 h1{font-size:1.5rem;margin:0 0 1rem;color:#14503c}
 form{display:grid;gap:.9rem;margin-top:1.25rem}
 label,legend{font-weight:600}
@@ -85,9 +86,30 @@ legend{margin-bottom:.4rem;padding:0}
 .row input{min-height:4rem;min-width:0;font-size:1.25rem}
 .row button{font-size:1.0625rem}
 fieldset button{font-size:1.0625rem}
-.now{margin:0;padding:1rem;border-radius:4px;font-size:1.25rem;font-weight:600;background:#e6efe6}
+.now{align-content:center;min-height:5.75rem;margin:0;padding:1rem;border-radius:4px;font-size:1.25rem;font-weight:600;background:#e6efe6}
 .now.live{background:#ffe94a}
+.now.unknown{background:#fff;box-shadow:inset 0 0 0 2px #66756d}
+[aria-busy] button{opacity:.55}
+#note{margin:1rem max(1.25rem,50% - 11.75rem) 0;padding:.75rem 1rem;border-left:4px solid #a11;font-weight:600}
+#install{margin-top:2rem;padding-top:1.25rem;border-top:1px solid #c5cfc8}
+#install p{margin:0 0 .75rem;font-size:1rem}
+#install button{min-height:3rem;font-size:1rem;border-width:1px}
 .room{margin:.5rem 0 0}
 .room a{display:inline-block;padding:.6rem 0;font-weight:600;color:#14503c}
 .error{margin:0;font-weight:600;color:#a11}
-</style></head><body><main>${body(v)}</main></body></html>`
+/* Installing can move this very page into the app's window, so this can't be checked once on load. */
+@media not (display-mode:browser){#install{display:none}}
+/* A small window on a laptop */
+@media (min-width:480px) and (max-height:760px){
+main{padding-top:1rem;padding-bottom:1.5rem}
+h1{margin-bottom:.6rem}
+form{margin-top:.8rem;gap:.5rem}
+.now{min-height:4.75rem;padding:.5rem 1rem}
+.room{margin-top:0}
+button,.row input{min-height:3rem}
+button.live{min-height:4rem}
+#install{margin-top:1.25rem;padding-top:1rem}
+}
+</style></head><body><p id="note" role="alert" hidden></p>
+<main data-view="${v.view}" data-end="${v.view === 'controls' ? v.end : 0}">${body(v)}</main>
+<script>${client}</script></body></html>`
