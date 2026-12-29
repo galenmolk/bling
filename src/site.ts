@@ -73,9 +73,27 @@ export const site = {
 
   /**
    * Up to three. The first is shown largest, so lead with the strongest. Use the person's real words, and get
-   * their written OK to publish their name and company. Empty = placeholder text in preview, no section once live.
+   * their OK first. These come from Rob's daily email (12/29/2026): word for word, trimmed only at the start or end. Empty = placeholder text in preview, no section once live.
    */
-  testimonials: <Testimonial[]>[],
+  testimonials: <Testimonial[]>[
+    {
+      quote:
+        'I am a mortgage broker/owner, in and out of the business over 30 years, and just completed the hardest loan of my career. If it had not been for Rob, this loan would not have closed.',
+      name: 'Adele',
+      from: 'Bend, OR',
+    },
+    {
+      quote: 'After trying 4 lenders, Rob rescued this file in record time, conditional approval on a Sunday night. Never have I ever seen this before.',
+      name: 'Thiago',
+      from: 'Tampa, FL',
+    },
+    {
+      quote:
+        'Rob is truly one of the best AEs and partners an LO could ask for. Rob and his team are very communicative, attentive, and proactive to ensure things are not overlooked. He’s experienced and easy to get a hold of. Always a pleasure to work with.',
+      name: 'Anh',
+      from: 'San Antonio, TX',
+    },
+  ],
 
   /** From Rob's LinkedIn profile, December 2026. Newest first. */
   career: [
@@ -93,4 +111,4 @@ export const site = {
   ],
 }
 
-export type Testimonial = { quote: string; name: string; company: string }
+export type Testimonial = { quote: string; name: string; from: string }

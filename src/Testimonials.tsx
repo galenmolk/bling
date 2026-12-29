@@ -5,10 +5,10 @@ const placeholders: Testimonial[] = [
   {
     quote: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
     name: 'Name',
-    company: 'Title, company',
+    from: 'Title, company',
   },
-  { quote: 'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip.', name: 'Name', company: 'Title, company' },
-  { quote: 'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore.', name: 'Name', company: 'Title, company' },
+  { quote: 'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip.', name: 'Name', from: 'Title, company' },
+  { quote: 'Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore.', name: 'Name', from: 'Title, company' },
 ]
 
 export function Testimonials() {
@@ -26,7 +26,7 @@ export function Testimonials() {
             </blockquote>
             <figcaption>
               <strong>{q.name}</strong>
-              {q.company}
+              {q.from}
             </figcaption>
           </figure>
         ))}
