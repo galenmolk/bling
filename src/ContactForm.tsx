@@ -46,8 +46,7 @@ export function ContactForm() {
         <textarea id="scenario" name="scenario" rows={4} maxLength={800} aria-describedby="form-note" />
       </div>
       <p className="form-note" id="form-note">
-        Loan type, FICO, occupancy, income and what’s holding it up. Please leave out borrower names and
-        personal details.
+        Loan type, FICO, occupancy, income and what’s holding it up.
       </p>
       <button className="button" type="submit">Email Rob</button>
       <div className="form-status" aria-live="polite">
