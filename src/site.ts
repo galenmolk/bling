@@ -63,6 +63,12 @@ export const site = {
     { name: 'Non-QM', detail: 'Bank statement, 1099, P&L, DSCR, asset utilization and 1-year full doc' },
   ],
 
+  /**
+   * Up to three. The first is shown largest, so lead with the strongest. Use the person's real words, and get
+   * their written OK to publish their name and company. Empty = placeholder text in preview, no section once live.
+   */
+  testimonials: <Testimonial[]>[],
+
   /** From Rob's LinkedIn profile, December 2026. Newest first. */
   career: [
     { year: '2021', where: 'Mega Capital Funding', what: 'Senior account executive' },
@@ -78,3 +84,5 @@ export const site = {
     { year: '1986', where: 'Cascade Savings Bank', what: 'Loan officer' },
   ],
 }
+
+export type Testimonial = { quote: string; name: string; company: string }

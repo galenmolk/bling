@@ -4,6 +4,7 @@ import { LinkedInIcon } from './LinkedInIcon'
 import { LiveCall } from './LiveCall'
 import { ReportSignup } from './ReportSignup'
 import { site } from './site'
+import { Testimonials } from './Testimonials'
 import { useStatus } from './useStatus'
 
 const { employer, phone } = site
@@ -107,6 +108,8 @@ export function App() {
             </p>
           </div>
         </section>
+
+        <Testimonials />
 
         <section className="report" id="report">
           <div className="wrap report-in">
