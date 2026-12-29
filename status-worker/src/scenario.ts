@@ -22,33 +22,25 @@ export function readScenario(text: string): Scenario | null {
   return out.id && out.name && /^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/.test(out.email) ? (out as Scenario) : null
 }
 
-/** True once Resend has accepted the email. */
-export async function sendScenario(s: Scenario, from: string, to: string, key: string) {
+/**
+ * 204 once Cloudflare has accepted the email.
+ * 503 when sending isn't set up yet, so the site opens the visitor's own email app. 502 for anything else.
+ */
+export async function sendScenario(s: Scenario, from: string, to: string, mail: SendEmail) {
   const who = s.name + (s.company && `, ${s.company}`)
-  const text = [s.scenario || 'Please give me a call.', '', s.name, s.company, s.email, s.phone, '', 'Sent from the form on robanrud.com. Reply to this email to answer them.']
-    .filter((line, i) => i < 2 || line || i === 6)
-    .join('\n')
+  const contact = [s.name, s.company, s.email, s.phone].filter(Boolean)
   try {
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${key}`,
-        'Content-Type': 'application/json',
-        // Pressing Send again after a slow reply can't email Rob twice.
-        'Idempotency-Key': `scenario-${s.id}`,
-      },
-      body: JSON.stringify({
-        from: `"${s.name.replace(/["\\<>]/g, '')} (robanrud.com)" <${from}>`,
-        to: [to],
-        reply_to: s.email,
-        subject: `Scenario from ${who}`,
-        text,
-      }),
+    await mail.send({
+      from: { email: from, name: `${s.name.replace(/["\\<>]/g, '')} (robanrud.com)` },
+      to,
+      replyTo: s.email,
+      subject: `Scenario from ${who}`,
+      text: [s.scenario || 'Please give me a call.', '', ...contact, '', 'Sent from the form on robanrud.com. Reply to this email to answer them.'].join('\n'),
     })
-    if (!res.ok) console.error('Resend refused a scenario email:', res.status)
-    return res.ok
-  } catch {
-    console.error('Could not reach Resend')
-    return false
+    return 204
+  } catch (e) {
+    const code = String((e as { code?: string }).code ?? '')
+    console.error('Scenario email not sent:', code, e instanceof Error ? e.message : '')
+    return /^E_(SENDER|RECIPIENT|EMAIL_SENDING)_/.test(code) ? 503 : 502
   }
 }

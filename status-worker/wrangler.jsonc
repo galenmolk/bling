@@ -13,10 +13,11 @@
     "ROOM_URL": "https://whereby.com/rob-anrud",
     // Only these sites may report visits and clicks
     "SITE_ORIGINS": "https://robanrud.com https://www.robanrud.com",
-    // The scenario form. RESEND_API_KEY is a secret: set it in the dashboard, never here
-    "SCENARIO_FROM": "scenarios@robanrud.com",
+    // The scenario form. The first part after @ is this Cloudflare account's workers.dev name
+    "SCENARIO_FROM": "scenarios@galenmolk.workers.dev",
     "SCENARIO_TO": "rob@mcfunding.com"
   },
+  "send_email": [{ "name": "EMAIL" }],
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["StatusStore"] }]
   // STATUS_PASSCODE is a secret. Set it in the dashboard, never here: this repo is public.
 }

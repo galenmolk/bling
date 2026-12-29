@@ -27,13 +27,13 @@ The site reports visits and a few clicks to `/count`, and `/numbers` shows Rob t
 
 ## The scenario form
 
-The site posts its form to `/scenario`, which emails it to `SCENARIO_TO` through [Resend](https://resend.com). Replies go to the person who wrote. Nothing is stored here.
+The site posts its form to `/scenario`, which emails it to `SCENARIO_TO` through Cloudflare. Replies go to the person who wrote. Nothing is stored here.
 
-1. In Resend, add the domain in `SCENARIO_FROM` and copy its DNS records to the domain's DNS.
-2. Create an API key that can only send.
-3. In Cloudflare, add it to this Worker as a secret named `RESEND_API_KEY`.
+1. In Cloudflare, go to Compute > Email Service > Email Routing > Destination Addresses and add the address in `SCENARIO_TO`.
+2. Open the email Cloudflare sends there and click **Verify email address**.
+3. In another Cloudflare account, change the `workers.dev` name in `SCENARIO_FROM` to that account's.
 
-Without the key, the form opens the visitor's own email app instead.
+Until the address is verified, the form opens the visitor's own email app instead.
 
 ## Set up in a Cloudflare account
 

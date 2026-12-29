@@ -19,10 +19,10 @@ interface Env {
   ROOM_URL?: string
   /** Sites allowed to report visits and clicks, separated by spaces. */
   SITE_ORIGINS: string
-  /** Scenario emails: from which address, to which, and the Resend key (a secret). No key = the site opens an email app instead. */
+  /** Scenario emails: from which address, to which. Rob's address must be verified in Cloudflare. */
   SCENARIO_FROM: string
   SCENARIO_TO: string
-  RESEND_API_KEY?: string
+  EMAIL: SendEmail
 }
 
 export type Status = { state: 'live' | 'back' | 'off'; until?: number }
@@ -39,7 +39,7 @@ const COOKIE_DAYS = 180
 const MAX_TRIES = 10
 /** Far above real traffic. Keeps someone hammering /count from making the numbers absurd. */
 const MAX_PER_DAY = 2000
-/** Scenario emails: Resend's free plan stops at 100 a day. */
+/** Scenario emails: far above real use, low enough that a bot can't bury Rob. */
 const MAX_EMAILS_PER_DAY = 80
 const MAX_EMAILS_PER_VISITOR = 5
 const TRY_WINDOW = 15 * MINUTE
@@ -81,17 +81,25 @@ export class StatusStore extends DurableObject<Env> {
   }
   /** Recent senders. In memory only, so addresses are never written down. */
   private senders = new Map<string, number[]>()
-  async allowEmail(ip: string): Promise<boolean> {
+  /** Forms already sent. Pressing Send again after a slow reply can't email Rob twice. */
+  private sentIds = new Set<string>()
+  async startEmail(id: string, ip: string): Promise<'go' | 'already sent' | 'too many'> {
+    if (this.sentIds.has(id)) return 'already sent'
     const now = Date.now()
     const recent = (this.senders.get(ip) ?? []).filter((t) => now - t < 60 * MINUTE)
     const today = dayKey(now)
     const sent = (await this.ctx.storage.get<{ day: string; n: number }>('emails')) ?? { day: today, n: 0 }
     const n = sent.day === today ? sent.n : 0
-    if (recent.length >= MAX_EMAILS_PER_VISITOR || n >= MAX_EMAILS_PER_DAY) return false
+    if (recent.length >= MAX_EMAILS_PER_VISITOR || n >= MAX_EMAILS_PER_DAY) return 'too many'
     if (this.senders.size > 500) this.senders.clear()
+    if (this.sentIds.size > 500) this.sentIds.clear()
+    this.sentIds.add(id)
     this.senders.set(ip, [...recent, now])
     await this.ctx.storage.put('emails', { day: today, n: n + 1 })
-    return true
+    return 'go'
+  }
+  async emailFailed(id: string) {
+    this.sentIds.delete(id)
   }
   async clearTries() {
     await this.ctx.storage.delete('tries')
@@ -160,11 +168,13 @@ export default {
       const origin = req.headers.get('Origin') ?? ''
       if (!env.SITE_ORIGINS.split(' ').includes(origin)) return new Response(null, { status: 403 })
       const reply = (status: number) => new Response(null, { status, headers: { 'Access-Control-Allow-Origin': origin } })
-      if (!env.RESEND_API_KEY) return reply(503)
       const scenario = readScenario(await req.text())
       if (!scenario) return reply(400)
-      if (!(await store.allowEmail(req.headers.get('CF-Connecting-IP') ?? ''))) return reply(429)
-      return reply((await sendScenario(scenario, env.SCENARIO_FROM, env.SCENARIO_TO, env.RESEND_API_KEY)) ? 204 : 502)
+      const start = await store.startEmail(scenario.id, req.headers.get('CF-Connecting-IP') ?? '')
+      if (start !== 'go') return reply(start === 'already sent' ? 204 : 429)
+      const status = await sendScenario(scenario, env.SCENARIO_FROM, env.SCENARIO_TO, env.EMAIL)
+      if (status !== 204) await store.emailFailed(scenario.id)
+      return reply(status)
     }
 
     const key = env.STATUS_PASSCODE ?? ''
