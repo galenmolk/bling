@@ -105,7 +105,12 @@ export function App() {
               <li>A company in good standing</li>
               <li>A desire to have fun and grow your business</li>
             </ul>
-            <ExternalLink className="button" href={employer.approvalUrl}>Become an approved broker</ExternalLink>
+            <div className="approvals">
+              <ExternalLink className="button" href={employer.approvalUrl}>Become an approved broker</ExternalLink>
+              <ExternalLink className="button button-line" href={employer.correspondentUrl}>
+                Become an approved correspondent
+              </ExternalLink>
+            </div>
             <p className="approved">
               Already approved? <ExternalLink href={employer.portalUrl}>Sign in to MGenius</ExternalLink> to submit loans
               and check status.

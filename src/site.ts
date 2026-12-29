@@ -54,6 +54,7 @@ export const site = {
     nmls: '303203',
     nmlsUrl: 'https://www.nmlsconsumeraccess.org/',
     approvalUrl: 'https://mcfunding.com/become-a-broker/',
+    correspondentUrl: 'https://mcfunding.com/become-a-correspondent/',
     portalUrl: 'https://mgenius.mcfunding.com',
     address: ['26637 Agoura Road, Ste. 100', 'Calabasas, CA 91302'],
   },
@@ -67,8 +68,10 @@ export const site = {
   ],
 
   /**
-   * Up to three. The first is shown largest, so lead with the strongest. Use the person's real words, and get
-   * their OK first. These come from Rob's daily email (12/29/2026): word for word, trimmed only at the start or end. Empty = placeholder text in preview, no section once live.
+   * The first three show when the page loads. Any more take their place in turn: the 4th and 7th replace the 1st (large),
+   * the 5th and 8th the 2nd, the 6th and 9th the 3rd. Keep quotes that share a place about the same length.
+   * Use the person's real words, and get their OK first. These come from Rob's daily email (12/29/2026): word for word,
+   * trimmed only at the start or end. Empty = placeholder text in preview, no section once live.
    */
   testimonials: <Testimonial[]>[
     {
@@ -78,7 +81,8 @@ export const site = {
       from: 'Bend, OR',
     },
     {
-      quote: 'After trying 4 lenders, Rob rescued this file in record time, conditional approval on a Sunday night. Never have I ever seen this before.',
+      quote:
+        'After trying 4 lenders, Rob rescued this file in record time, conditional approval on a Sunday night.',
       name: 'Thiago',
       from: 'Tampa, FL',
     },
@@ -87,6 +91,42 @@ export const site = {
         'Rob is truly one of the best AEs and partners an LO could ask for. Rob and his team are very communicative, attentive, and proactive to ensure things are not overlooked. He’s experienced and easy to get a hold of. Always a pleasure to work with.',
       name: 'Anh',
       from: 'San Antonio, TX',
+    },
+    {
+      quote:
+        'He helped me through the entire process. There were, of course, hiccups along the way, yet Rob was patient with me and coordinated with his team to get the loan approved and CTC.',
+      name: 'Jimmy',
+      from: 'Atlanta, GA',
+    },
+    {
+      quote:
+        'I got to be the hero for my client and you were the actual hero on this. Thank you again for your help!',
+      name: 'Josh',
+      from: 'Heathrow, FL',
+    },
+    {
+      quote:
+        'We did hit a few snags doing this loan because it was complex but all parties communicated and Rob really pushed and had my back in clearing conditions. This is definitely a file I believe other lenders would not have been able to close but Rob did!',
+      name: 'Conrad',
+      from: 'Long Beach, CA',
+    },
+    {
+      quote:
+        'Rob Anrud and the Mega Capital Funding team are fantastic to work with. They operate with a strong sense of urgency and helped get a loan closed in about 10 days.',
+      name: 'Ksaing',
+      from: 'Denver, CO',
+    },
+    {
+      quote:
+        'If there is a real, honest reason that we should not be a decline, Rob is very quick to step in and help.',
+      name: 'Duane',
+      from: 'Glen Allen, VA',
+    },
+    {
+      quote:
+        'I’m generally pretty stingy with my compliments because I see a lot of mediocrity in our business but I’ve seen nothing from you guys but outstanding, professional, responsive, and friendly output... and I appreciate it.',
+      name: 'Joshua',
+      from: 'Santa Rosa, CA',
     },
   ],
 
