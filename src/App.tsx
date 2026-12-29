@@ -136,7 +136,7 @@ export function App() {
           <div>
             <h2>About</h2>
             <p>
-              I was a loan officer and branch manager before I moved to the lender side in 2004. Since then I’ve
+              I was a loan officer and branch manager before I moved to the wholesale side in 2004. Since then I’ve
               worked with brokers in the Pacific Northwest, the Southeast and around the country.
             </p>
             <p>I live in Athens, Georgia.</p>
