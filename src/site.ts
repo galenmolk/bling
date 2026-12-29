@@ -11,7 +11,7 @@ export const site = {
   name: 'Rob Anrud',
   title: 'Senior Account Executive',
   phone: { display: '503-756-8176', tel: '+15037568176' },
-  email: 'robanrud@live.com',
+  email: 'rob@mcfunding.com',
   linkedin: 'https://www.linkedin.com/in/rob-anrud-17a37b6/',
 
   /** Square photo of Rob in /public, at least 1200 x 1200, e.g. 'rob.jpg'. Empty = placeholder in preview only. */
