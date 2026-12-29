@@ -20,7 +20,7 @@ export function LiveCall({ status }: { status: Status | null | undefined }) {
       <div className="wrap live-in">
         <div>
           <h2>See me face to face, no account needed</h2>
-          <p>Got a question? When I’m available, just click and I’ll let you in. No login or download.</p>
+          <p>Got a question? When I’m available, just click and you’re in. No login or download.</p>
           {hours && <p>I’m usually available {hours}.</p>}
           <div className={`live-status${checking}`}>
             <StatusSymbol status={status ?? null} />
@@ -36,7 +36,7 @@ export function LiveCall({ status }: { status: Status | null | undefined }) {
               )}
               <p>
                 {!url && 'Preview: the call link isn’t connected yet. '}
-                Sharing your screen? Please keep borrower information off it.
+                Others may be in the room, so please keep borrower information off your screen.
               </p>
             </div>
             <div className="actions" hidden={!away}>

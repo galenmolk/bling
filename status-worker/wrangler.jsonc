@@ -7,7 +7,7 @@
   "workers_dev": true,
   "durable_objects": { "bindings": [{ "name": "STORE", "class_name": "StatusStore" }] },
   // Rob's video room. Adds an "Open my video room" link to his control page. Empty = no link.
-  "vars": { "ROOM_URL": "" },
+  "vars": { "ROOM_URL": "https://whereby.com/rob-anrud" },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["StatusStore"] }]
   // STATUS_PASSCODE is a secret. Set it in the dashboard, never here: this repo is public.
 }

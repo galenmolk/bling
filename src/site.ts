@@ -32,7 +32,7 @@ export const site = {
   /** Rob's video room. */
   liveCall: {
     /** Room link. Empty = inactive button in preview, and no section at all once the site is live. */
-    url: '',
+    url: 'https://whereby.com/rob-anrud',
     /** Address of the status service (see status-worker/), ending in /status. Empty = no status shown. */
     statusUrl: 'https://rob-status.galenmolk.workers.dev/status',
     /** When he's usually there, to finish "I'm usually available ...", e.g. 'weekdays from 10 to noon Eastern'. */
