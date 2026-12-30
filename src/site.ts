@@ -7,6 +7,8 @@ export const site = {
   live: false,
   previewUrl: 'https://robanrud.com/',
   liveUrl: 'https://robanrud.com/',
+  /** Proves to Google Search Console that this site is ours. Not a secret. Keep it: removing it ends the access. */
+  googleVerification: 'G6fd8zNL1M8-VomP9l4YGj7K9ABAFqPH3iffHBDXjEA',
 
   name: 'Rob Anrud',
   title: 'Senior Account Executive',

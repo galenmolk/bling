@@ -31,6 +31,7 @@ const head = [
   `<title>${title}</title>`,
   `<meta name="description" content="${description}" />`,
   `<link rel="canonical" href="${url}" />`,
+  `<meta name="google-site-verification" content="${site.googleVerification}" />`,
   site.live ? '' : '<meta name="robots" content="noindex, nofollow" />',
   '<meta property="og:type" content="profile" />',
   `<meta property="og:title" content="${title}" />`,
