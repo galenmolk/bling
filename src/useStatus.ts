@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { site } from './site'
 
-export type Status = { state: 'live' | 'back' | 'off'; until?: number }
+export type Status = { state: 'live' | 'back' | 'off'; until?: number; /** Whether a visitor can alert Rob that they're waiting. */ alerts?: boolean }
 
 const states = ['live', 'back', 'off']
 
@@ -23,7 +23,7 @@ export function useStatus(): Status | null | undefined {
     // Preview only: add ?status=live, back or off to see each state.
     const demo = site.live ? null : new URLSearchParams(location.search).get('status')
     if (demo && states.includes(demo)) {
-      setStatus({ state: demo as Status['state'], until: Date.now() + 30 * 60_000 })
+      setStatus({ state: demo as Status['state'], until: Date.now() + 30 * 60_000, alerts: true })
       return
     }
     if (!site.liveCall.statusUrl) {

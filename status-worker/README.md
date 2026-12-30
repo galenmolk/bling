@@ -25,6 +25,14 @@ The site reports visits and a few clicks to `/count`, and `/numbers` shows Rob t
 - Links tagged `?from=daily`, `?from=signature` or `?from=linkedin` show up under their own name.
 - Opening the site once with `?count=off` leaves that browser out.
 
+## Alerts
+
+When Rob isn't on video, a visitor can leave a name and go into his room. The site posts the name to `/waiting`, and every device where Rob turned alerts on gets a notification (standard web push, no account or cost). Tapping it opens the room.
+
+- Each device is turned on in the app, with **Turn on alerts**. The site only offers this when at least one device is on.
+- The keys are made on first use and kept in storage. In another Cloudflare account, Rob turns alerts on again.
+- Only the latest visitor's name is kept. It leaves his page after six hours.
+
 ## The scenario form
 
 The site posts its form to `/scenario`, which emails it to `SCENARIO_TO` through Cloudflare. Replies go to the person who wrote. Nothing is stored here.

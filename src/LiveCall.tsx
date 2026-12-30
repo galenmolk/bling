@@ -1,3 +1,4 @@
+import { AskToJoin } from './AskToJoin'
 import { ExternalLink } from './ExternalLink'
 import { site } from './site'
 import { StatusSymbol } from './StatusSymbol'
@@ -40,6 +41,7 @@ export function LiveCall({ status }: { status: Status | null | undefined }) {
               </p>
             </div>
             <div className="actions" hidden={!away}>
+              {status?.alerts && url && <AskToJoin />}
               <a className="button button-call" href={`tel:${site.phone.tel}`}>Call {site.phone.display}</a>
               <a className="link" href="#send">Send me a scenario</a>
             </div>

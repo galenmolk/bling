@@ -35,7 +35,7 @@ function show(next){
   ok=Date.now();lost=false;
   if(next.dataset.view!==main.dataset.view){
     if(next.dataset.view==='login')prompt=null;
-    main.replaceWith(next);main=next;start();
+    main.replaceWith(next);main=next;start();alerts();
     var p=$('#p');if(p)p.focus();
   }else if(next.dataset.view==='controls'){
     var n=$('.now'),from=next.querySelector('.now'),a=$('#now-forms'),had=a.contains(document.activeElement);
@@ -86,6 +86,7 @@ document.addEventListener('submit',function(e){
     if(d<=new Date())d.setDate(d.getDate()+1);
     f.elements.at.value=d.getTime();
   }
+  if(path==='/logout'&&device){alertsDo('off').then(function(){f.requestSubmit()});return}
   var body=new URLSearchParams(new FormData(f));
   if(e.submitter&&e.submitter.name)body.set(e.submitter.name,e.submitter.value);
   busy=true;seq++;main.setAttribute('aria-busy','true');say('');
@@ -131,7 +132,55 @@ document.addEventListener('click',function(e){
   var p=prompt;prompt=null;p.prompt();p.userChoice.then(offer);
 });
 
+/**
+ * Alerts for this device. The browser keeps the sign-up; the server is told again each time the app opens,
+ * so the two can't drift apart.
+ */
+var device=null;
+function alertsShow(text,shown){
+  var box=$('#alerts');if(!box)return;
+  box.hidden=false;box.querySelector('p').textContent=text;
+  box.querySelectorAll('button').forEach(function(b){b.hidden=shown.indexOf(b.dataset.do)<0;b.disabled=false});
+}
+function tell(what){
+  return fetch('/alerts',{method:'POST',body:JSON.stringify({do:what,device:device}),signal:AbortSignal.timeout(12000)}).then(function(r){if(!r.ok)throw new Error(r.status)});
+}
+var ON='Alerts are on. This device will alert you when someone is waiting on video.';
+function alertsNow(){
+  if(Notification.permission==='denied')alertsShow('Alerts are blocked on this device. Allow notifications for Live Status in the device’s settings, then open this app again.',[]);
+  else if(device)alertsShow(ON,['test','off']);
+  else alertsShow('Get an alert on this phone or computer when someone is waiting for you on video.',['on']);
+}
+function alerts(){
+  if(!$('#alerts')||!('PushManager' in window)||!('serviceWorker' in navigator)||!('Notification' in window))return;
+  navigator.serviceWorker.getRegistration('/').then(function(r){return r&&Notification.permission==='granted'?r.pushManager.getSubscription():null}).then(function(d){
+    device=d;alertsNow();
+    if(d)return tell('on');
+  }).catch(function(){});
+}
+function alertsDo(what){
+  if(what==='on')return Notification.requestPermission().then(function(p){
+    if(p!=='granted')throw new Error('Not allowed');
+    return navigator.serviceWorker.register('/sw.js');
+  }).then(function(){return navigator.serviceWorker.ready}).then(function(r){
+    return r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:$('#alerts').dataset.key});
+  }).then(function(d){device=d;return tell('on')}).then(alertsNow).catch(function(){
+    // On at the browser but not at the server would look on and never ring.
+    if(device)device.unsubscribe();device=null;alertsNow();
+    if(Notification.permission!=='denied')$('#alerts p').textContent='Alerts didn’t turn on. Check your internet and try again.';
+  });
+  if(what==='test')return tell('test').then(function(){alertsShow('Test sent. It should appear in a few seconds. If it doesn’t, check that notifications are allowed and Do Not Disturb is off.',['test','off'])})
+    .catch(function(){alertsShow('The test didn’t go through. Try again, or turn alerts off and on.',['test','off'])});
+  var gone=device;
+  return tell('off').catch(function(){}).then(function(){device=null;return gone.unsubscribe()}).catch(function(){}).then(alertsNow);
+}
+document.addEventListener('click',function(e){
+  var b=e.target.closest('#alerts button');if(!b||b.disabled)return;
+  b.disabled=true;alertsDo(b.dataset.do);
+});
+
 // A wrong passcode answers at /login, which can't be reopened. Keep the address on the real page.
 if(location.pathname==='/login')history.replaceState(null,'','/');
 start();
+alerts();
 `

@@ -157,6 +157,9 @@ a:hover { text-decoration-thickness: 3px; }
 .swap { display: grid; text-align: center; }
 .swap > * { display: block; grid-area: 1 / 1; }
 .swap > [hidden] { visibility: hidden; }
+.ask { flex: 1 1 100%; }
+.ask [role='status'] { margin-top: 0.75rem; }
+.ask-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1rem; margin-bottom: 1rem; }
 .live-actions p { flex: 1 1 100%; font-size: 1rem; line-height: 1.45; }
 .button:disabled { cursor: not-allowed; }
 .button:disabled:hover { background: var(--lamp); }

@@ -1,14 +1,17 @@
 import { DurableObject } from 'cloudflare:workers'
+import { makeKeys, push, readDevice, type Alert, type Device, type PushKeys } from './alerts'
 import { byMonth, dayKey, isKnown, lastDays, table, type Day } from './numbers'
 import { page } from './page'
 import { readScenario, sendScenario } from './scenario'
 
 /**
  * Rob's live status.
- *   GET  /status  public: { state: 'live' | 'back' | 'off', until?: ms }
+ *   GET  /status  public: { state: 'live' | 'back' | 'off', until?: ms, alerts: whether a visitor can alert Rob }
  *   GET  /        Rob's private page (passcode, then a cookie)
  *   GET  /numbers  how the site is doing (same sign-in)
  *   POST /login, /set, /logout
+ *   POST /waiting public: a visitor is waiting in the video room. Alerts Rob's devices.
+ *   POST /alerts  turn alerts on or off for one of Rob's devices, or test them (same sign-in)
  *   POST /count   public: the site reports a visit or a click. Totals per day only, nothing about who.
  *   POST /scenario public: the site's scenario form. Emailed to Rob, never stored here.
  * Files in public/ (app manifest and icons) are served by Cloudflare before this code runs.
@@ -24,6 +27,9 @@ interface Env {
   SCENARIO_TO: string
   EMAIL: SendEmail
 }
+
+/** Someone who asked Rob to join them. Only the latest is kept, and only for a few hours. */
+export type Visitor = { who: string; at: number }
 
 export type Status = { state: 'live' | 'back' | 'off'; until?: number }
 
@@ -42,6 +48,11 @@ const MAX_PER_DAY = 2000
 /** Scenario emails: far above real use, low enough that a bot can't bury Rob. */
 const MAX_EMAILS_PER_DAY = 80
 const MAX_EMAILS_PER_VISITOR = 5
+const MAX_DEVICES = 8
+/** One visitor pressing the button again within this alerts Rob once. */
+const ALERT_GAP = MINUTE
+const MAX_ALERTS_PER_HOUR = 20
+const VISITOR_SHOWN_FOR = 6 * 60 * MINUTE
 const TRY_WINDOW = 15 * MINUTE
 
 /** When a status stops being true by itself. */
@@ -101,6 +112,54 @@ export class StatusStore extends DurableObject<Env> {
   async emailFailed(id: string) {
     this.sentIds.delete(id)
   }
+  private async keys(): Promise<PushKeys> {
+    let keys = await this.ctx.storage.get<PushKeys>('pushkeys')
+    if (!keys) await this.ctx.storage.put('pushkeys', (keys = await makeKeys()))
+    return keys
+  }
+  async alertKey() {
+    return (await this.keys()).publicKey
+  }
+  private async devices() {
+    return (await this.ctx.storage.get<Device[]>('devices')) ?? []
+  }
+  async hasDevices() {
+    return (await this.devices()).length > 0
+  }
+  async addDevice(d: Device) {
+    const others = (await this.devices()).filter((o) => o.endpoint !== d.endpoint)
+    await this.ctx.storage.put('devices', [...others, d].slice(-MAX_DEVICES))
+  }
+  async removeDevice(endpoint: string) {
+    await this.ctx.storage.put('devices', (await this.devices()).filter((d) => d.endpoint !== endpoint))
+  }
+  /** Sends to every device, or to one. True once a push service has taken at least one of them. */
+  async alert(a: Alert, only?: string): Promise<boolean> {
+    const keys = await this.keys()
+    const to = (await this.devices()).filter((d) => !only || d.endpoint === only)
+    const results = await Promise.all(to.map((d) => push(d, a, keys)))
+    for (const [i, r] of results.entries()) if (r === 'gone') await this.removeDevice(to[i].endpoint)
+    return results.includes('sent')
+  }
+  private alerted = new Map<string, number>()
+  /** 'go' = alert Rob. 'just did' = this visitor already has. */
+  async startWaiting(who: string, ip: string): Promise<'go' | 'just did' | 'too many'> {
+    const now = Date.now()
+    if (now - (this.alerted.get(ip) ?? 0) < ALERT_GAP) return 'just did'
+    for (const [k, t] of this.alerted) if (now - t > 60 * MINUTE) this.alerted.delete(k)
+    if (this.alerted.size >= MAX_ALERTS_PER_HOUR) return 'too many'
+    this.alerted.set(ip, now)
+    await this.ctx.storage.put<Visitor>('visitor', { who, at: now })
+    return 'go'
+  }
+  async waitingFailed(ip: string) {
+    this.alerted.delete(ip)
+  }
+  async lastVisitor(): Promise<Visitor | undefined> {
+    const v = await this.ctx.storage.get<Visitor>('visitor')
+    if (!v || Date.now() - v.at < VISITOR_SHOWN_FOR) return v
+    await this.ctx.storage.delete('visitor')
+  }
   async clearTries() {
     await this.ctx.storage.delete('tries')
   }
@@ -139,7 +198,7 @@ const html = (body: string, status = 200) =>
       'X-Robots-Tag': 'noindex',
       'Referrer-Policy': 'same-origin',
       'Content-Security-Policy':
-        "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; manifest-src 'self'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
+        "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; img-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'",
     },
   })
 
@@ -152,7 +211,7 @@ export default {
     const store = env.STORE.get(env.STORE.idFromName('rob'))
 
     if (url.pathname === '/status' && req.method === 'GET') {
-      return Response.json(await store.read(), {
+      return Response.json({ ...(await store.read()), alerts: await store.hasDevices() }, {
         headers: { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store' },
       })
     }
@@ -177,13 +236,31 @@ export default {
       return reply(status)
     }
 
+    if (url.pathname === '/waiting' && req.method === 'POST') {
+      const origin = req.headers.get('Origin') ?? ''
+      if (!env.SITE_ORIGINS.split(' ').includes(origin)) return new Response(null, { status: 403 })
+      const reply = (status: number) => new Response(null, { status, headers: { 'Access-Control-Allow-Origin': origin } })
+      const line = (v: unknown) => String(v ?? '').replace(/\s+/g, ' ').trim().slice(0, 60)
+      const raw = await req.json<{ name?: unknown; company?: unknown }>().catch(() => null)
+      const name = line(raw?.name)
+      if (!name) return reply(400)
+      const who = [name, line(raw?.company)].filter(Boolean).join(', ')
+      const ip = req.headers.get('CF-Connecting-IP') ?? ''
+      const start = await store.startWaiting(who, ip)
+      if (start !== 'go') return reply(start === 'just did' ? 204 : 429)
+      const alert = { title: `${who} is waiting on video`, body: 'Tap to open your video room.', url: env.ROOM_URL || url.origin, tag: 'waiting' }
+      if (await store.alert(alert)) return reply(204)
+      await store.waitingFailed(ip)
+      return reply(503)
+    }
+
     const key = env.STATUS_PASSCODE ?? ''
     if (key.length < 12) return html(page({ view: 'setup' }), 503)
 
     if (url.pathname === '/' && req.method === 'GET') {
       if (!(await signedIn(req, key))) return html(page({ view: 'login' }))
       const status = await store.read()
-      return html(page({ view: 'controls', status, end: ends(status), room: env.ROOM_URL }))
+      return html(page({ view: 'controls', status, end: ends(status), room: env.ROOM_URL, visitor: await store.lastVisitor(), alertKey: await store.alertKey() }))
     }
 
     if (url.pathname === '/numbers' && req.method === 'GET')
@@ -204,6 +281,21 @@ export default {
         await store.clearTries()
         const exp = Date.now() + COOKIE_DAYS * 24 * 60 * MINUTE
         return home(cookie(`${exp}.${await sign(`session:${exp}`, key)}`, COOKIE_DAYS * 86400))
+      }
+
+      if (url.pathname === '/alerts') {
+        if (!(await signedIn(req, key))) return new Response(null, { status: 401 })
+        const raw = await req.json<{ do?: string; device?: unknown }>().catch(() => null)
+        const device = readDevice(raw?.device)
+        if (!device) return new Response(null, { status: 400 })
+        if (raw?.do === 'on') await store.addDevice(device)
+        else if (raw?.do === 'off') await store.removeDevice(device.endpoint)
+        else if (raw?.do === 'test') {
+          await store.addDevice(device)
+          const sent = await store.alert({ title: 'Test alert', body: 'This is how you’ll know someone is waiting on video.', url: url.origin, tag: 'test' }, device.endpoint)
+          return new Response(null, { status: sent ? 204 : 502 })
+        } else return new Response(null, { status: 400 })
+        return new Response(null, { status: 204 })
       }
 
       if (url.pathname === '/logout') return home(cookie('', 0))

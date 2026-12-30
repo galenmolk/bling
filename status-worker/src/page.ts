@@ -1,11 +1,13 @@
 import { client } from './client'
-import type { Status } from './index'
+import type { Status, Visitor } from './index'
 
 type View =
   | { view: 'setup' }
   | { view: 'login'; error?: string }
   | { view: 'numbers'; table: string }
-  | { view: 'controls'; status: Status; /** When the status stops being true by itself. 0 = it doesn't. */ end: number; room?: string }
+  | { view: 'controls'; status: Status; /** When the status stops being true by itself. 0 = it doesn't. */ end: number; room?: string; visitor?: Visitor; alertKey: string }
+
+const safe = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
 
 const button = (to: string, label: string, kind = '') =>
   `<button name="to" value="${to}" class="${kind}">${label}</button>`
@@ -42,6 +44,7 @@ ${v.table}
 <p class="now ${state}" role="status" tabindex="-1">${now}</p>
 ${v.room?.startsWith('https://') ? `<p class="room"><a href="${v.room.replace(/["&<>]/g, '')}" target="_blank" rel="noopener">Open my video room</a></p>` : ''}
 <div id="now-forms">
+${v.visitor ? `<p class="visitor"><strong>${safe(v.visitor.who)}</strong> asked for you on video at <time data-t="${v.visitor.at}"></time>.</p>` : ''}
 <form method="post" action="/set">
   ${live ? button('more', 'Add 1 hour') : button('live', 'I’m live', 'live')}
 </form>
@@ -56,8 +59,14 @@ ${v.room?.startsWith('https://') ? `<p class="room"><a href="${v.room.replace(/[
   <div class="row"><input id="t" type="time" required><input type="hidden" name="at">${button('at', 'Set')}</div>
 </form>
 <form method="post" action="/set">${button('off', 'Not in')}</form>
+<div id="alerts" class="extra" data-key="${v.alertKey}" hidden>
+  <p></p>
+  <button type="button" data-do="on">Turn on alerts</button>
+  <button type="button" data-do="test">Send a test alert</button>
+  <button type="button" data-do="off" class="plain">Turn off alerts on this device</button>
+</div>
 <p class="room"><a href="/numbers">See your website’s numbers</a></p>
-<div id="install" hidden>
+<div id="install" class="extra" hidden>
   <p>Open this page from its own icon on this phone or computer.</p>
   <button type="button">Install as an app</button>
 </div>
@@ -99,9 +108,11 @@ fieldset button{font-size:1.0625rem}
 .now.unknown{background:#fff;box-shadow:inset 0 0 0 2px #66756d}
 [aria-busy] button{opacity:.55}
 #note{margin:1rem max(1.25rem,50% - 11.75rem) 0;padding:.75rem 1rem;border-left:4px solid #a11;font-weight:600}
-#install{margin-top:2rem;padding-top:1.25rem;border-top:1px solid #c5cfc8}
-#install p{margin:0 0 .75rem;font-size:1rem}
-#install button{min-height:3rem;font-size:1rem;border-width:1px}
+.extra{margin:2rem 0 1.25rem;padding-top:1.25rem;border-top:1px solid #c5cfc8}
+.extra p{margin:0 0 .75rem;font-size:1rem}
+.extra button{min-height:3rem;font-size:1rem;border-width:1px}
+.extra button.plain{border:0}
+.visitor{margin:1rem 0 0;padding:.75rem 1rem;border-left:4px solid #14503c;overflow-wrap:anywhere}
 .room{margin:.5rem 0 0}
 .room a{display:inline-block;padding:.6rem 0;font-weight:600;color:#14503c}
 table{width:100%;margin:1.5rem 0 0;border-collapse:collapse;font-size:1rem}
@@ -122,7 +133,7 @@ form{margin-top:.8rem;gap:.5rem}
 .room{margin-top:0}
 button,.row input{min-height:3rem}
 button.live{min-height:4rem}
-#install{margin-top:1.25rem;padding-top:1rem}
+.extra{margin-top:1.25rem;padding-top:1rem}
 }
 </style></head><body><p id="note" role="alert" hidden></p>
 <main data-view="${v.view}" data-end="${v.view === 'controls' ? v.end : 0}">${body(v)}</main>
