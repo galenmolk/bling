@@ -3,8 +3,8 @@
  * If Rob changes companies: edit `employer`, `loanPrograms` and `career`.
  */
 export const site = {
-  /** false = search engines are told to stay out. Flip to true at launch, after Rob and Mega approve. */
-  live: false,
+  /** true = search engines may list the site. Public since December 30, 2026. */
+  live: true,
   previewUrl: 'https://robanrud.com/',
   liveUrl: 'https://robanrud.com/',
   /** Proves to Google Search Console that this site is ours. Not a secret. Keep it: removing it ends the access. */
